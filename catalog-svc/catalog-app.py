@@ -1,8 +1,11 @@
 # flask app for product catalog
 import json
+import redis
 from flask import Flask, request
 
 app = Flask(__name__)
+
+r = redis.Redis(host='catalog-db', port=6379, decode_responses=True)
 
 catalog = {'catalog': {
     "Apple-iPhone6S": {"make": "Apple", "model": "iPhone 6S", "price": 699.99},
@@ -14,9 +17,14 @@ catalog = {'catalog': {
 # route get-catalog, returns json
 @app.route('/get-catalog')
 def get_catalog():
-    # return the catalog as json
-    data = json.dumps(catalog)
-    return data
+    # get all keys and values from redis
+    data = r.hgetall("catalog")
+
+    # convert stored string to json
+    for key in data.keys():
+        data[key] = json.loads(data[key])
+    data = {"catalog": data}
+    return json.dumps(data)
 
 # Route to add new product to catalog
 @app.route('/add-product', methods=['POST'])
@@ -28,7 +36,8 @@ def add_product():
         "price": request.json['price']
     }
     key = request.json['make'] + '-' + request.json['model']
-    catalog['catalog'][key] = product
+    # store key and value in redis
+    r.hset("catalog", key=key, value=json.dumps(product))
     return {"status": "ok"}
 
 
