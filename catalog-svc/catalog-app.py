@@ -18,5 +18,19 @@ def get_catalog():
     data = json.dumps(catalog)
     return data
 
+# Route to add new product to catalog
+@app.route('/add-product', methods=['POST'])
+def add_product():
+    # Add the new product to the catalog
+    product = {
+        "make": request.json['make'],
+        "model": request.json['model'],
+        "price": request.json['price']
+    }
+    key = request.json['make'] + '-' + request.json['model']
+    catalog['catalog'][key] = product
+    return {"status": "ok"}
+
+
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)
