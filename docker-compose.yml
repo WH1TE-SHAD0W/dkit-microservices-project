@@ -1,29 +1,45 @@
 services:
-  catalog:
-    build: ./catalog-svc
-    ports:
-      - "6543:5000"
-    volumes:
-      - ./catalog-svc:/root/app
-  shop-front:
-    build: ./shop-front-svc
-    ports:
-      - "6544:5000"
-    volumes:
-      - ./shop-front-svc:/root/app
-  product-admin:
-    build: ./product-admin-svc
-    ports:
-      - "6545:5000"
-    volumes:
-      - ./product-admin-svc:/root/app
   gateway:
     image: nginx:latest
     ports:
       - "85:80"
     volumes:
       - ./gateway/nginx.conf:/etc/nginx/nginx.conf
-  catalog-db:
+#  videos:
+#    build: videos-svc
+#    ports:
+#      - "6543:5000"
+#    volumes:
+#      - ./videos-svc:/root/app
+#  videos-db:
+#    image: redis
+#    ports:
+#      - "6379:6379"
+#  view:
+#    build: ./shop-front-svc
+#    ports:
+#      - "6544:5000"
+#    volumes:
+#      - ./shop-front-svc:/root/app
+  auth:
+    build: ./auth-svc
+    ports:
+      - "6545:5000"
+    volumes:
+      - ./auth-svc:/root/app
+  users-db:
     image: redis
     ports:
-      - "6379:6379"
+      - "6380:6379"
+    volumes:
+      - ./users-db/data:/data
+#  comments:
+#    build: ./product-admin-svc
+#    ports:
+#      - "6546:5000"
+#    volumes:
+#      - ./product-admin-svc:/root/app
+#  comments-db:
+#    image: redis
+#    ports:
+#      - "6381:6379"
