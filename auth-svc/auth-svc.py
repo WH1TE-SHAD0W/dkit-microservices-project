@@ -1,8 +1,8 @@
-# flask app to display data from videos-svc
+# flask app to display data from media-svc
 import logging
 
 import redis
-from flask import Flask, render_template, request, redirect, url_for, json
+from flask import Flask, render_template, request, redirect, url_for, json, make_response
 from flask_redis import FlaskRedis
 import requests
 
@@ -19,7 +19,11 @@ def register():
         }
         user_json = json.dumps(user)
         redis.set(user['username'], user_json)
-        return redirect(url_for('login'))
+        response = make_response(redirect('http://localhost:6543/videos'))
+        response.set_cookie('username', user['username'])
+        return response
+    if request.cookies.get('username') is not None:
+        return make_response(redirect('http://localhost:6543/videos'))
     return render_template('register.html.j2')
 
 @app.route('/login', methods=['GET', 'POST'])
@@ -33,11 +37,14 @@ def login():
         if stored_user:
             stored_user = json.loads(stored_user.decode('utf-8'))
             if stored_user['username'] == user['username'] and stored_user['password'] == user['password']:
-                return redirect(url_for('login'))
+                response = make_response(redirect('http://localhost:6543/videos'))
+                response.set_cookie('username', user['username'])
+                return response
             else:
                 return "Invalid credentials, please try again."
-    return 'success'
-    # return render_template('login.html.j2')
+    if request.cookies.get('username') is not None:
+        return make_response(redirect('http://localhost:6543/videos'))
+    return render_template('login.html.j2')
 
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)

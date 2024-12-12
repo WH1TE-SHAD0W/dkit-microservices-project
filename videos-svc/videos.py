@@ -1,44 +1,55 @@
 # flask app for product catalog
 import json
+import logging
+
 import redis
-from flask import Flask, request
+import uuid
+from flask import Flask, request, render_template
 
 app = Flask(__name__)
 
-r = redis.Redis(host='catalog-db', port=6379, decode_responses=True)
+r = redis.Redis(host='videos-db', port=6379)
 
-catalog = {'catalog': {
-    "Apple-iPhone6S": {"make": "Apple", "model": "iPhone 6S", "price": 699.99},
-    "Apple-iPhone6SPlus": {"make": "Apple", "model": "iPhone 6S Plus", "price": 799.99},
-    "Apple-iPhone7": {"make": "Apple", "model": "iPhone 7", "price": 749.99},
-    "Apple-iPhone7Plus": {"make": "Apple", "model": "iPhone 7 Plus", "price": 869.99}
-}}
 
-# route get-catalog, returns json
-@app.route('/get-catalog')
-def get_catalog():
-    # get all keys and values from redis
-    data = r.hgetall("catalog")
 
+@app.route('/videos')
+def show_videos():
+    username = request.cookies.get('username')
+    if username is None:
+        auth = 'Guest'
+    else:
+        auth = username
+    media = get_videos()
+    images = {}
+    for video in media.values():
+        if video != {}:
+            # if images[video['title']] is not None:
+            logging.log(logging.INFO, video)
+            images[video['title']] = {'title': [video['title']], 'url': [video['image']]}
+            return video
+    return render_template('videos.html.j2', images=images, auth=auth)
+
+
+@app.route('/get-videos')
+def get_videos()->dict:
+    data = r.hgetall('media')
     # convert stored string to json
     for key in data.keys():
         data[key] = json.loads(data[key])
-    data = {"catalog": data}
-    return json.dumps(data)
+    data = {"media": data}
+    # return json.dumps(data)
+    return data
 
 # Route to add new product to catalog
-@app.route('/add-product', methods=['POST'])
-def add_product():
+@app.route('/add-video')
+def add_video():
     # Add the new product to the catalog
-    product = {
-        "make": request.json['make'],
-        "model": request.json['model'],
-        "price": request.json['price']
-    }
-    key = request.json['make'] + '-' + request.json['model']
-    # store key and value in redis
-    r.hset("catalog", key=key, value=json.dumps(product))
-    return {"status": "ok"}
+    # return request.json
+    video=request.json
+    unique_id = uuid.uuid4()
+    r.hset('media', key=unique_id, value=json.dumps(video))
+    # return unique_id, video
+    # return {"status": "ok"}
 
 
 if __name__ == '__main__':

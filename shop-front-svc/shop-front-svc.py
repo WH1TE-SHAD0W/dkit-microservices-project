@@ -1,4 +1,4 @@
-# flask app to display data from videos-svc
+# flask app to display data from media-svc
 from flask import Flask, render_template
 import requests
 
