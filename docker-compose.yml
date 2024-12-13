@@ -20,7 +20,7 @@ services:
   videos-db:
     image: redis
     ports:
-      - "6379:6379"
+      - "6381:6379"
     volumes:
         - ./videos-db/data:/data
 #  view:
@@ -30,11 +30,14 @@ services:
 #    volumes:
 #      - ./shop-front-svc:/root/app
   auth:
-    build: ./auth-svc
+    build:
+      context: ./
+      dockerfile: ./auth-svc/Dockerfile
     ports:
       - "6545:5000"
     volumes:
       - ./auth-svc:/root/app
+      - ./resources:/root/app/resources
   users-db:
     image: redis
     ports:

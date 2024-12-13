@@ -4,9 +4,9 @@ import logging
 import redis
 from flask import Flask, render_template, request, redirect, url_for, json, make_response
 from flask_redis import FlaskRedis
-import requests
 
 app = Flask(__name__)
+
 redis_client = FlaskRedis(app)
 redis = redis.Redis(host='users-db', port=6379, db=0)
 

@@ -10,7 +10,7 @@ app = Flask(__name__)
 def upload():
     username = request.cookies.get('username')
     if username is None:
-        return  requests.get('http://localhost:6545/login', timeout=5)
+        return  make_response(redirect('http://localhost:6545/login'))
     if request.method == 'POST':
         video_file = request.files.get('video')
         thumbnail_file = request.files.get('thumbnail')
@@ -25,7 +25,8 @@ def upload():
         # if thumbnail_file:
         #     thumbnail_file.save(f"./videos-db/media/{username}/{thumbnail_file.filename}")
         # return upload
-        return requests.post('http://videos:6543/add-video', json=upload, timeout=5)
+        requests.post('http://videos:5000/add-video', json=upload, timeout=5)
+        return make_response(redirect('http://localhost:6543/videos'))
     # media = requests.get('http://videos:5000/get-videos', timeout=5)
     # return media
     # images = {}

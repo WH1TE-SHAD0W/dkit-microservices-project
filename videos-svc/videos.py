@@ -1,6 +1,7 @@
 # flask app for product catalog
 import json
 import logging
+from crypt import methods
 
 import redis
 import uuid
@@ -20,6 +21,7 @@ def show_videos():
     else:
         auth = username
     media = get_videos()
+    return media
     images = {}
     for video in media.values():
         if video != {}:
@@ -41,7 +43,7 @@ def get_videos()->dict:
     return data
 
 # Route to add new product to catalog
-@app.route('/add-video')
+@app.route('/add-video', methods=['POST', 'GET'])
 def add_video():
     # Add the new product to the catalog
     # return request.json
@@ -49,7 +51,7 @@ def add_video():
     unique_id = uuid.uuid4()
     r.hset('media', key=unique_id, value=json.dumps(video))
     # return unique_id, video
-    # return {"status": "ok"}
+    return {"status": "ok"}
 
 
 if __name__ == '__main__':
