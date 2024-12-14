@@ -49,15 +49,17 @@
         </div>
     </div>
     <div class="row">
-        {% for image in images.values() %}
+        {% for uid, image in images.items() %}
             <div class="col-md-4 mb-4">
                 <div class="card">
-                    {% if image.url %}
-                        <img src="{{ image.url }}" class="card-img-top" alt="{{ image.title }}">
-                    {% endif %}
-                    <div class="card-body">
-                        <h5 class="card-title">{{ image.title }}</h5>
-                    </div>
+                    <a href="http://localhost:6546/view/{{ image.author }}/{{ uid }}">
+                        {% if image.url %}
+                            <img src="{{ image.url }}" class="card-img-top" alt="{{ image.title }}">
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ image.title }}</h5>
+                        </div>
+                    </a>
                 </div>
             </div>
         {% endfor %}

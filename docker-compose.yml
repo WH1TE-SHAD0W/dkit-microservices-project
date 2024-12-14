@@ -25,12 +25,13 @@ services:
       - "6381:6379"
     volumes:
         - ./videos-db/data:/data
-#  view:
-#    build: ./shop-front-svc
-#    ports:
-#      - "6544:5000"
-#    volumes:
-#      - ./shop-front-svc:/root/app
+  view:
+    build: ./view-svc
+    ports:
+      - "6546:5000"
+    volumes:
+      - ./view-svc:/root/app
+      - ./data:/root/app/data
   auth:
     build:
       context: ./
