@@ -1,5 +1,9 @@
 # flask app for product catalog
 import json
+import logging
+import os
+from importlib.resources import files
+
 import redis
 import requests
 from flask import Flask, request, render_template, redirect, url_for, make_response
@@ -12,29 +16,34 @@ def upload():
     if username is None:
         return  make_response(redirect('http://localhost:6545/login'))
     if request.method == 'POST':
+        logging.info(request.form)
         video_file = request.files.get('video')
         thumbnail_file = request.files.get('thumbnail')
-        upload = {
+        upload_data = {
             "title": request.form['title'],
             "username": username,
             "description": request.form['description'],
             "video_filename": video_file.filename,
             "thumbnail_filename": thumbnail_file.filename if thumbnail_file else None
         }
-        # video_file.save(f"./videos-db/media/{username}/{video_file.filename}")
-        # if thumbnail_file:
-        #     thumbnail_file.save(f"./videos-db/media/{username}/{thumbnail_file.filename}")
+        logging.info(upload_data)
+        video_dir = f"./app/data/videos/{username}"
+        image_dir = f"./app/data/images/{username}"
+        os.makedirs(video_dir, exist_ok=True)
+        os.makedirs(image_dir, exist_ok=True)
+
+        video_file.save(os.path.join(video_dir, video_file.filename))
+        if thumbnail_file:
+            thumbnail_file.save(os.path.join(image_dir, thumbnail_file.filename))
+        # else:
+            # TODO: create thumbnail from video
+
         # return upload
-        requests.post('http://videos:5000/add-video', json=upload, timeout=5)
+        requests.post('http://videos:5000/add-video', json=upload_data, timeout=5)
+        logging.info( "Video uploaded")
         return make_response(redirect('http://localhost:6543/videos'))
-    # media = requests.get('http://videos:5000/get-videos', timeout=5)
-    # return media
-    # images = {}
-    # for video in media.values():
-    #     if video is not None:
-    #         # if images[video['title']] is not None:
-    #         # return video
-    #         images[video['title']] = {'title': [video['title']], 'url': [video['image']]}
+    logging.info("GET request, loading website")
+    print("GET request, loading website")
     return render_template('upload.html.j2')
 
 # Route to add new product to catalog

@@ -11,12 +11,14 @@ services:
       - "6543:5000"
     volumes:
       - ./videos-svc:/root/app
+      - ./data:/root/app/data
   upload:
     build: upload-svc
     ports:
       - "6544:5000"
     volumes:
       - ./upload-svc:/root/app
+      - ./data:/root/app/data
   videos-db:
     image: redis
     ports:
