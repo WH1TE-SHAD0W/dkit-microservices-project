@@ -1,14 +1,17 @@
 # flask app to display data from media-svc
 import logging
+import os
 
 import redis
 from flask import Flask, render_template, request, redirect, url_for, json, make_response
 from flask_redis import FlaskRedis
+from jinja2 import FileSystemLoader, Environment
 
 app = Flask(__name__)
 
 redis_client = FlaskRedis(app)
 redis = redis.Redis(host='users-db', port=6379, db=0)
+
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
@@ -24,7 +27,13 @@ def register():
         return response
     if request.cookies.get('username') is not None:
         return make_response(redirect('http://localhost:6543/videos'))
-    return render_template('register.html.j2')
+    env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
+    base_template = env.get_template('layout.html.j2')
+    # Load the child template that extends the base template
+    child_template = env.get_template('login.html.j2')
+    # Render the child template with variables
+    output = child_template.render()
+    return output
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
