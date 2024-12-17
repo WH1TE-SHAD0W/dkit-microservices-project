@@ -12,6 +12,7 @@ services:
     volumes:
       - ./videos-svc:/root/app
       - ./data:/root/app/data
+      - ./resources:/root/app/resources
   upload:
     build: upload-svc
     ports:
@@ -19,6 +20,7 @@ services:
     volumes:
       - ./upload-svc:/root/app
       - ./data:/root/app/data
+      - ./resources:/root/app/resources
   videos-db:
     image: redis
     ports:
@@ -32,6 +34,7 @@ services:
     volumes:
       - ./view-svc:/root/app
       - ./data:/root/app/data
+      - ./resources:/root/app/resources
   auth:
     build:
       context: ./

@@ -11,6 +11,7 @@ app = Flask(__name__)
 
 redis_client = FlaskRedis(app)
 redis = redis.Redis(host='users-db', port=6379, db=0)
+env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 
 
 @app.route('/register', methods=['GET', 'POST'])
@@ -27,12 +28,7 @@ def register():
         return response
     if request.cookies.get('username') is not None:
         return make_response(redirect('http://localhost:6543/videos'))
-    env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
-    base_template = env.get_template('layout.html.j2')
-    # Load the child template that extends the base template
-    child_template = env.get_template('login.html.j2')
-    # Render the child template with variables
-    output = child_template.render()
+    output = env.get_template('register.html.j2').render(request=request)
     return output
 
 @app.route('/login', methods=['GET', 'POST'])
@@ -53,7 +49,14 @@ def login():
                 return "Invalid credentials, please try again."
     if request.cookies.get('username') is not None:
         return make_response(redirect('http://localhost:6543/videos'))
-    return render_template('login.html.j2')
+    output = env.get_template('login.html.j2').render(request=request)
+    return output
+
+@app.route('/logout', methods=['GET'])
+def logout():
+    response = make_response(redirect('http://localhost:6543/videos'))
+    response.delete_cookie('username')
+    return response
 
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)

@@ -7,8 +7,11 @@ from importlib.resources import files
 import redis
 import requests
 from flask import Flask, request, render_template, redirect, url_for, make_response
+from jinja2 import Environment, FileSystemLoader
 
 app = Flask(__name__)
+env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
+
 
 @app.route('/upload', methods=['GET', 'POST'])
 def upload():
@@ -43,8 +46,8 @@ def upload():
         logging.info( "Video uploaded")
         return make_response(redirect('http://localhost:6543/videos'))
     logging.info("GET request, loading website")
-    print("GET request, loading website")
-    return render_template('upload.html.j2')
+    output = env.get_template('upload.html.j2').render(request=request)
+    return output
 
 # Route to add new product to catalog
 # @app.route('/add-video', methods=['POST'])

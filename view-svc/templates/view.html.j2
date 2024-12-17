@@ -1,59 +1,30 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Image Gallery</title>
-    <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-</head>
-
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
-    <a class="navbar-brand" href="#">Video Gallery</a>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav mr-auto">
-            <li class="nav-item active">
-                <a class="nav-link" href="http://localhost:6543/videos">Videos <span class="sr-only">(current)</span></a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="http://localhost:6544/upload">Add Video</a>
-            </li>
-        </ul>
-        {#        {% if user.is_authenticated %}#}
-        <ul class="navbar-nav">
-            <li class="nav-item">
-                <a class="nav-link" href="http://localhost:6545/logout">Logout</a>
-            </li>
-        </ul>
-        {#        {% else %}#}
-        <ul class="navbar-nav">
-            <li class="nav-item">
-                <a class="nav-link" href="http://localhost:6545/login">Login</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="http://localhost:6545/register">Register</a>
-            </li>
-        </ul>
-        {#        {% endif %}#}
-    </div>
-</nav>
-
-
-<body>
-<h1>{{ video.title }}</h1>
-<video width="640" height="360" controls>
-    <source src="{{ url_for('static', filename='videos/' + video.username + '/' + video.video_filename) }}" type="video/mp4">
-    Your browser does not support the video tag.
-</video>
-<div>
-    <p><strong>Author:</strong> {{ video.username }}</p>
-    <p><strong>Description:</strong> {{ video.description }}</p>
-</div>
-<div>
-{#    <a href="{{ url_for('comments', video_id=video.id) }}">#}
-{#        <button>View Comments</button>#}
-{#    </a>#}
-</div>
-</body>
-</html>
+{% extends "layout.html.j2" %}
+{% block head %}
+    {{ super() }}
+{% endblock %}
+{% block main %}
+    <main class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <video class="w-100" controls>
+                            <source src="{{ video_url }}" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                        <div class="mt-3">
+                            <h1>{{ video.title }}</h1>
+                            <p><strong>Author:</strong> {{ video.username }}</p>
+                            <p><strong>Description:</strong> {{ video.description }}</p>
+                        </div>
+                        <div class="mt-3">
+                            {#    <a href="{{ url_for('comments', video_id=video.id) }}">#}
+                            {#        <button class="btn btn-primary">View Comments</button>#}
+                            {#    </a>#}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}
