@@ -43,6 +43,8 @@ def get_videos()->dict:
 @app.route('/get-video/<video_id>', methods=['GET'])
 def get_video(video_id)->dict:
     data = json.loads(r.hget('media', video_id))
+    if data is None:
+        return {}
     return data
 
 @app.route('/add-video', methods=['POST'])

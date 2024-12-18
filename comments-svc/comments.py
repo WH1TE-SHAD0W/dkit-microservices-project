@@ -9,23 +9,32 @@ app = Flask(__name__, static_url_path='/root/app/data', static_folder='/root/app
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 redis = redis.Redis(host='comments-db', port=6379)
 
-@app.route('/set-comment/<video_id>/<comment>', methods=['POST'])
-def set_comment(video_id, comment):
-    # comment = request.json
+@app.route('/set-comment/<video_id>', methods=['POST'])
+def set_comment(video_id):
+    comment = request.json
     logger.info(print(comment))
-    # redis.rpush(f'comments', comment)
-    redis.rpush(f'comments:{video_id}', comment)
-    return "Comment added"
-
-    return {}
+    # return comment
+    redis.rpush(f'comments:{video_id}', json.dumps(comment))
+    return {"response": "200"}
 
 @app.route('/get-comment/<video_id>', methods=['GET'])
 def get_comment(video_id):
     comments = redis.lrange(f'comments:{video_id}', 0, -1)
     if not comments:
         return {}
-    logger.info(print(comments))
-    return json.dumps(comments)
+    # return json.dumps(comments)
+    decoded_comments = [comment.decode('utf-8') for comment in comments]
+    logger.info(print(decoded_comments))
+    return json.dumps(decoded_comments)
+
+@app.route('/get-comments', methods=['GET'])
+def get_comments():
+    all_comments = []
+    for key in redis.scan_iter("comments:*"):
+        comments = redis.lrange(key, 0, -1)
+        for comment in comments:
+            all_comments.append(json.loads(comment))
+    return all_comments
 
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)

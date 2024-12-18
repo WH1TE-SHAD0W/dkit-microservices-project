@@ -45,6 +45,9 @@
                                 </div>
                             </div>
                         </form>
+                        {% for comment in comments %}
+                        {{ comment.user }} {{ comment.text }}
+                        {% endfor %}
                     </div>
                 </div>
             </div>
