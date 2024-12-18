@@ -1,30 +1,32 @@
 {% extends "layout.html.j2" %}
 {% block head %}
-    {{ super() }}
 {% endblock %}
 {% block main %}
-<div class="container mt-4">
-    <h2 class="mb-4">Videos</h2>
-    <div class="row mb-4">
-        <div class="col-md-12">
-            <a href="http://localhost:6544/upload" class="btn btn-primary">Add Video</a>
+    {{ super() }}
+    <div class="container mt-4">
+        <h2 class="mb-4">Videos</h2>
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <a href="http://localhost:6544/upload" class="btn btn-primary">Add Video</a>
+            </div>
+        </div>
+        <div class="row">
+            {% for uid, image in images.items() %}
+                <div class="col-md-4 mb-4 d-flex align-items-stretch">
+                    <div class="card">
+                        <a href="http://localhost:6546/view/{{ uid }}">
+                            {% if image.url %}
+                                <div class="ratio ratio-16x9">
+                                    <img src="{{ image.url }}" class="card-img-top" alt="{{ image.title }}" style="object-fit: cover;">
+                                </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <h5 class="card-title">{{ image.title }}</h5>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
         </div>
     </div>
-    <div class="row">
-        {% for uid, image in images.items() %}
-            <div class="col-md-4 mb-4">
-                <div class="card">
-                    <a href="http://localhost:6546/view/{{ uid }}">
-                        {% if image.url %}
-                            <img src="{{ image.url }}" class="card-img-top" alt="{{ image.title }}">
-                        {% endif %}
-                        <div class="card-body">
-                            <h5 class="card-title">{{ image.title }}</h5>
-                        </div>
-                    </a>
-                </div>
-            </div>
-        {% endfor %}
-    </div>
-</div>
 {% endblock %}

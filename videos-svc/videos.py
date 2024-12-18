@@ -25,7 +25,10 @@ def show_videos():
     images = {}
     for uid, video in media.items():
         if video != {}:
-            image_url = f'{app.static_folder}/images/{video['username']}/{video['thumbnail_filename']}'
+            if video['thumbnail_filename'] is None:
+                image_url = f'/root/app/data/images/ImageNotFound.png'
+            else:
+                image_url = f'{app.static_folder}/images/{video['username']}/{video['thumbnail_filename']}'
             images[uid] = {'title': video['title'], 'url': image_url, 'author': video['username']}
     output = env.get_template('videos.html.j2').render(images=images, auth=auth, request=request)
     return output
@@ -42,7 +45,7 @@ def get_video(video_id)->dict:
     data = json.loads(r.hget('media', video_id))
     return data
 
-@app.route('/add-video', methods=['POST', 'GET'])
+@app.route('/add-video', methods=['POST'])
 def add_video():
     video=request.json
     r.hset('media', uuid.uuid4().__str__(), json.dumps(video))
