@@ -29,6 +29,7 @@ def show_videos():
             else:
                 image_url = f'{app.static_folder}/images/{video['username']}/{video['thumbnail_filename']}'
             images[uid] = {
+                'uid': uid,
                 'title': video['title'],
                 'url': image_url,
                 'author': video['username'],
@@ -58,6 +59,11 @@ def add_video():
     r.hset('media', uuid.uuid4().__str__(), json.dumps(video))
     return {"status": "ok"}
 
+@app.route('/get-videos/<username>', methods=['GET'])
+def user_videos(username):
+    all_videos = get_videos()
+    user_videos = {key: value for key, value in all_videos.items() if value.get('username') == username}
+    return user_videos
 
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)

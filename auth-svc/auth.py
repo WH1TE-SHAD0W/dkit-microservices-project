@@ -22,6 +22,7 @@ def register():
             "password": request.form['Password']
         }
         user_json = json.dumps(user)
+        # todo: check if username exists
         redis.set(user['username'], user_json)
         response = make_response(redirect('http://localhost:6543/videos'))
         response.set_cookie('username', user['username'])
@@ -57,6 +58,13 @@ def logout():
     response = make_response(redirect('http://localhost:6543/videos'))
     response.delete_cookie('username')
     return response
+
+@app.route('/get-user/<username>', methods=['GET'])
+def user(username):
+    if username is None:
+        return {}
+    user = json.loads(redis.get(username).decode('utf-8'))
+    return user
 
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)

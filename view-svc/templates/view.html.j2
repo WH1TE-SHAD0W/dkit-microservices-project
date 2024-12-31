@@ -53,7 +53,8 @@
                         </form>
                     </div>
                 </div>
-                <div class="card">
+            {% if comments %}
+                <div class="card mb-4">
                     <div class="card-body">
                     {% for comment in comments %}
                         <div class="comment mt-3">
@@ -64,6 +65,7 @@
                     {% endfor %}
                     </div>
                 </div>
+            {% endif %}
             </div>
         </div>
     </main>

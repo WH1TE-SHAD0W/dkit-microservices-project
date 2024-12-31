@@ -14,42 +14,21 @@ app = Flask(__name__)
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 
 
-@app.route('/upload', methods=['GET', 'POST'])
-def upload():
-    username = request.cookies.get('username')
-    if username is None:
-        return  make_response(redirect('http://localhost:6545/login'))
-    if request.method == 'POST':
-        logging.info(request.form)
-        video_file = request.files.get('video')
-        thumbnail_file = request.files.get('thumbnail')
-        upload_data = {
-            "title": request.form['title'],
-            "username": username,
-            "description": request.form['description'],
-            "video_filename": video_file.filename,
-            "thumbnail_filename": thumbnail_file.filename if thumbnail_file else None,
-            "date_uploaded": datetime.now().isoformat()
-        }
-        logging.info(upload_data)
-        video_dir = f"./app/data/videos/{username}"
-        image_dir = f"./app/data/images/{username}"
-        os.makedirs(video_dir, exist_ok=True)
-        os.makedirs(image_dir, exist_ok=True)
+@app.route('/profile/<username>', methods=['GET', 'POST'])
+def profile(username):
+    username_cookie = request.cookies.get('username')
+    if username_cookie and username == username_cookie:
+        user = (requests.get(f'http://auth:5000/get-user/{username}')).json()
+        output = env.get_template('settings.html.j2').render(user=user, request=request)
+        return output
+    else:
+        return make_response(redirect(f'http://localhost:6548/channel/{username}'))
 
-        video_file.save(os.path.join(video_dir, video_file.filename))
-        if thumbnail_file:
-            thumbnail_file.save(os.path.join(image_dir, thumbnail_file.filename))
-        # else:
-            # TODO: create thumbnail from video
-
-        # return upload
-        requests.post('http://videos:5000/add-video', json=upload_data, timeout=5)
-        logging.info( "Video uploaded")
-        return make_response(redirect('http://localhost:6543/videos'))
-    logging.info("GET request, loading website")
-    output = env.get_template('upload.html.j2').render(request=request)
+@app.route('/channel/<username>', methods=['GET', 'POST'])
+def channel(username):
+    channel_videos = requests.get(f'http://videos:5000/get-videos/{username}').json()
+    output = env.get_template('channel.html.j2').render(username=username, request=request)
     return output
-
+#
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)
