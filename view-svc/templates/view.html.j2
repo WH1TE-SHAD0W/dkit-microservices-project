@@ -17,24 +17,30 @@
                             <p><strong>Author:</strong> {{ video.username }}</p>
                             <p><strong>Description:</strong> {{ video.description }}</p>
                         </div>
-                        <div class="mt-3">
-                            {#    <a href="{{ url_for('comments', video_id=video.id) }}">#}
-                            {#        <button class="btn btn-primary">View Comments</button>#}
-                            {#    </a>#}
-                        </div>
                     </div>
                 </div>
             </div>
         </div>
         <div class="row justify-content-center mt-4">
             <div class="col-md-12">
-                <div class="card">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h3 class="text-center">Comments</h3>
+                    </div>
+                </div>
+                <div class="card mb-4">
                     <div class="card-body">
                         <form action="/view/comment/{{ video_id }}" method="post">
                             <div class="row">
+                                {% if request.cookies.get('username') %}
                                 <div class="col-md-2">
-                                    <p><strong>Username:</strong> {{ request.username }}</p>
+                                    <p><strong>{{ request.cookies.get('username') }}</strong> </p>
                                 </div>
+                                {% else %}
+                                <div class="col-md-2">
+                                    <p><strong>Log in to put a comment</strong> </p>
+                                </div>
+                                {% endif %}
                                 <div class="col-md-10">
                                     <input type="text" name="comment" class="form-control" placeholder="Enter your comment">
                                 </div>
@@ -45,9 +51,17 @@
                                 </div>
                             </div>
                         </form>
-                        {% for comment in comments %}
-                        {{ comment.user }} {{ comment.text }}
-                        {% endfor %}
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                    {% for comment in comments %}
+                        <div class="comment mt-3">
+                            <p><strong>{{ comment.user }}</strong></p>
+                            <p>{{ comment.text }}</p>
+                        </div>
+                        <hr>
+                    {% endfor %}
                     </div>
                 </div>
             </div>

@@ -15,7 +15,7 @@ def set_comment(video_id):
     logger.info(print(comment))
     # return comment
     redis.rpush(f'comments:{video_id}', json.dumps(comment))
-    return {"response": "200"}
+    return {"status": "ok"}
 
 @app.route('/get-comment/<video_id>', methods=['GET'])
 def get_comment(video_id):

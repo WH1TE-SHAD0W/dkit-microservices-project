@@ -1,11 +1,10 @@
-# flask app for product catalog
 import json
 import logging
 import os
 
 import redis
 import uuid
-from flask import Flask, request, render_template
+from flask import Flask, request
 from jinja2 import Environment, FileSystemLoader
 
 app = Flask(__name__, static_url_path='/root/app/data', static_folder='/root/app/data')
@@ -29,8 +28,14 @@ def show_videos():
                 image_url = f'/root/app/data/images/ImageNotFound.png'
             else:
                 image_url = f'{app.static_folder}/images/{video['username']}/{video['thumbnail_filename']}'
-            images[uid] = {'title': video['title'], 'url': image_url, 'author': video['username']}
-    output = env.get_template('videos.html.j2').render(images=images, auth=auth, request=request)
+            images[uid] = {
+                'title': video['title'],
+                'url': image_url,
+                'author': video['username'],
+                'date_uploaded': video['date_uploaded'],
+            }
+    sorted_images = sorted(images.values(), key=lambda item: item['date_uploaded'], reverse=True)
+    output = env.get_template('videos.html.j2').render(images=sorted_images, auth=auth, request=request)
     return output
 
 

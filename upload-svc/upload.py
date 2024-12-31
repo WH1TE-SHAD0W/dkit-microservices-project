@@ -2,6 +2,7 @@
 import json
 import logging
 import os
+from datetime import datetime
 from importlib.resources import files
 
 import redis
@@ -27,7 +28,8 @@ def upload():
             "username": username,
             "description": request.form['description'],
             "video_filename": video_file.filename,
-            "thumbnail_filename": thumbnail_file.filename if thumbnail_file else None
+            "thumbnail_filename": thumbnail_file.filename if thumbnail_file else None,
+            "date_uploaded": datetime.now().isoformat()
         }
         logging.info(upload_data)
         video_dir = f"./app/data/videos/{username}"
