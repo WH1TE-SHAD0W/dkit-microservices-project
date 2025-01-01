@@ -39,6 +39,33 @@ def show_videos():
     output = env.get_template('videos.html.j2').render(images=sorted_images, auth=auth, request=request)
     return output
 
+@app.route('/videos/<username>', methods=['GET'])
+def channel(username):
+    channel_videos = user_videos(username)
+    username = request.cookies.get('username')
+    if username is None:
+        auth = 'Guest'
+    else:
+        auth = username
+    media = channel_videos
+    images = {}
+    for uid, video in media.items():
+        if video != {}:
+            if video['thumbnail_filename'] is None:
+                image_url = f'/root/app/data/images/ImageNotFound.png'
+            else:
+                image_url = f'{app.static_folder}/images/{video['username']}/{video['thumbnail_filename']}'
+            images[uid] = {
+                'uid': uid,
+                'title': video['title'],
+                'url': image_url,
+                'author': video['username'],
+                'date_uploaded': video['date_uploaded'],
+            }
+    sorted_images = sorted(images.values(), key=lambda item: item['date_uploaded'], reverse=True)
+    output = env.get_template('channel.html.j2').render(videos=sorted_images, username=username, auth=auth, request=request)
+    return output
+
 
 @app.route('/get-videos', methods=['GET'])
 def get_videos()->dict:
