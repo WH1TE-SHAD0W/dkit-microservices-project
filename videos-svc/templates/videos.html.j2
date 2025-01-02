@@ -7,6 +7,16 @@
         <h2 class="mb-4">Videos</h2>
         <div class="row mb-4">
             <div class="col-md-12">
+                <form class="d-flex" action="/search" method="GET">
+                    <input class="form-control me-2 mr-2" type="search" name="query" placeholder="Search videos" aria-label="Search">
+                    <button class="btn btn-outline-info" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="row mb-4">
+            <div class="col-md-12">
                 <a href="/upload" class="btn btn-primary">Add Video</a>
             </div>
         </div>

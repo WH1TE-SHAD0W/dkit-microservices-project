@@ -52,7 +52,7 @@ def process_videos(media):
     return []
 
 @app.route('/videos')
-def show_videos():
+def show_videos(media=None):
     """
     Display all videos.
 
@@ -61,9 +61,11 @@ def show_videos():
     Returns:
         Response: The rendered videos page with a list of videos.
     """
+    # return query
     cookie_username = request.cookies.get('username')
     auth = 'Guest' if cookie_username is None else cookie_username
-    media = get_videos()
+    if media is None:
+        media = get_videos()
     sorted_images = process_videos(media)
     output = env.get_template('videos.html.j2').render(images=sorted_images, auth=auth, request=request)
     return output
@@ -144,6 +146,35 @@ def user_videos(username):
     all_videos = get_videos()
     user_videos = {key: value for key, value in all_videos.items() if value.get('username') == username}
     return user_videos
+
+@app.route('/delete-video/<video_id>', methods=['DELETE'])
+def delete_video(video_id):
+    """
+    Delete a video from the database.
+
+    Args:
+        video_id (str): The ID of the video to delete.
+
+    Returns:
+        dict: A status message indicating the result of the operation.
+    """
+    r.hdel('media', video_id)
+    return {"status": "ok"}
+
+@app.route('/search', methods=['GET'])
+def search():
+    """
+    Search for videos based on a query.
+
+    The search query is expected to be in the request body as JSON.
+
+    Returns:
+        Response: A redirect response to the search results page.
+    """
+    query = request.args.get('query', '')
+    all_videos = get_videos()
+    matching_videos = {key: value for key, value in all_videos.items() if query.lower() in value.get('title', '').lower()}
+    return show_videos(matching_videos)
 
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)
