@@ -12,22 +12,23 @@ app = Flask(__name__, static_url_path='/root/app/data', static_folder='/root/app
 r = redis.Redis(host='videos-db', port=6379)
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 
+def process_videos(media):
+    """
+    Process video metadata and generate image URLs.
 
-@app.route('/videos')
-def show_videos():
-    username = request.cookies.get('username')
-    if username is None:
-        auth = 'Guest'
-    else:
-        auth = username
-    media = get_videos()
+    Args:
+        media (dict): A dictionary of video metadata.
+
+    Returns:
+        list: A sorted list of processed video metadata.
+    """
     images = {}
     for uid, video in media.items():
         if video != {}:
             if video['thumbnail_filename'] is None:
                 image_url = f'/root/app/data/images/ImageNotFound.png'
             else:
-                image_url = f'{app.static_folder}/images/{video['username']}/{video['thumbnail_filename']}'
+                image_url = f'{app.static_folder}/images/{video["username"]}/{video["thumbnail_filename"]}'
             images[uid] = {
                 'uid': uid,
                 'title': video['title'],
@@ -35,48 +36,71 @@ def show_videos():
                 'author': video['username'],
                 'date_uploaded': video['date_uploaded'],
             }
-    if images != {}:
+    if images:
         sorted_images = sorted(images.values(), key=lambda item: item['date_uploaded'], reverse=True)
+        return sorted_images
+    return []
+
+@app.route('/videos')
+def show_videos():
+    """
+    Display all videos.
+
+    Retrieves all videos from the database, processes them, and renders the videos page.
+
+    Returns:
+        Response: The rendered videos page with a list of videos.
+    """
+    cookie_username = request.cookies.get('username')
+    auth = 'Guest' if cookie_username is None else cookie_username
+    media = get_videos()
+    sorted_images = process_videos(media)
     output = env.get_template('videos.html.j2').render(images=sorted_images, auth=auth, request=request)
     return output
 
 @app.route('/videos/<username>', methods=['GET'])
 def channel(username):
-    channel_videos = user_videos(username)
+    """
+    Display videos for a specific user.
+
+    Retrieves videos for a specific user from the database, processes them, and renders the user's channel page.
+
+    Args:
+        username (str): The username of the user whose videos are to be displayed.
+
+    Returns:
+        Response: The rendered channel page with a list of the user's videos.
+    """
     cookie_username = request.cookies.get('username')
-    if cookie_username is None:
-        auth = 'Guest'
-    else:
-        auth = cookie_username
-    media = channel_videos
-    images = {}
-    for uid, video in media.items():
-        if video != {}:
-            if video['thumbnail_filename'] is None:
-                image_url = f'/root/app/data/images/ImageNotFound.png'
-            else:
-                image_url = f'{app.static_folder}/images/{video['username']}/{video['thumbnail_filename']}'
-            images[uid] = {
-                'uid': uid,
-                'title': video['title'],
-                'url': image_url,
-                'author': video['username'],
-                'date_uploaded': video['date_uploaded'],
-            }
-    if images != {}:
-        sorted_images = sorted(images.values(), key=lambda item: item['date_uploaded'], reverse=True)
+    auth = 'Guest' if cookie_username is None else cookie_username
+    channel_videos = user_videos(username)
+    sorted_images = process_videos(channel_videos)
     output = env.get_template('channel.html.j2').render(videos=sorted_images, username=username, auth=auth, request=request)
     return output
 
-
 @app.route('/get-videos', methods=['GET'])
 def get_videos()->dict:
+    """
+    Retrieve all videos from the database.
+
+    Returns:
+        dict: A dictionary of all videos with their metadata.
+    """
     data = r.hgetall('media')
     decoded_data = {key.decode('utf-8'): json.loads(value) for key, value in data.items()}
     return decoded_data
 
 @app.route('/get-video/<video_id>', methods=['GET'])
 def get_video(video_id)->dict:
+    """
+    Retrieve a specific video from the database.
+
+    Args:
+        video_id (str): The ID of the video to retrieve.
+
+    Returns:
+        dict: The metadata of the requested video.
+    """
     data = json.loads(r.hget('media', video_id))
     if data is None:
         return {}
@@ -84,12 +108,29 @@ def get_video(video_id)->dict:
 
 @app.route('/add-video', methods=['POST'])
 def add_video():
+    """
+    Add a new video to the database.
+
+    The video data is expected to be in the request body as JSON.
+
+    Returns:
+        dict: A status message indicating the result of the operation.
+    """
     video=request.json
     r.hset('media', uuid.uuid4().__str__(), json.dumps(video))
     return {"status": "ok"}
 
 @app.route('/get-videos/<username>', methods=['GET'])
 def user_videos(username):
+    """
+    Retrieve videos for a specific user from the database.
+
+    Args:
+        username (str): The username of the user whose videos are to be retrieved.
+
+    Returns:
+        dict: A dictionary of the user's videos with their metadata.
+    """
     all_videos = get_videos()
     user_videos = {key: value for key, value in all_videos.items() if value.get('username') == username}
     return user_videos

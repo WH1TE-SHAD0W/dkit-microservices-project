@@ -165,5 +165,63 @@ def user(username):
     user = json.loads(redis.get(username).decode('utf-8'))
     return user
 
+def change_password():
+    """
+    Change the password for the current user.
+
+    Returns:
+        None
+    """
+    username = get_username_cookie()
+    user_data = json.loads(redis.get(username).decode('utf-8'))
+    user_data['password'] = request.form['new_password']
+    redis.set(username, json.dumps(user_data))
+
+def verify_password():
+    """
+    Verify the current user's password.
+
+    Returns:
+        bool: True if the password is correct, otherwise False.
+    """
+    username = get_username_cookie()
+    user_data = json.loads(redis.get(username).decode('utf-8'))
+    if user_data['password'] == request.form['old_password']:
+        return False
+    return True
+
+def password_confirmed():
+    """
+    Verify that the new password and confirmation match.
+
+    Returns:
+        bool: True if the passwords match, otherwise False.
+    """
+    if request.form['new_password'] == request.form['confirm_password']:
+        return False
+    return True
+
+@app.route('/settings/<username>', methods=['GET', 'POST'])
+def settings(username):
+    error_message = None
+    success = None
+    if request.method == 'POST':
+        if not password_confirmed():
+            error_message = "New password and confirmation do not match, please try again."
+        if not verify_password():
+            error_message = "Incorrect password, please try again."
+        else:
+            change_password()
+            success = 'Password changed successfully'
+    username_cookie = request.cookies.get('username')
+    if username_cookie and username == username_cookie:
+        user_data = user(username)
+        output = env.get_template('settings.html.j2').render(user=user_data, error=error_message, success=success, request=request)
+        return output
+    else:
+        return make_response(redirect(f'http://localhost:6543/videos/{username}'))
+
+
+
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)

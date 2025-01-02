@@ -9,18 +9,18 @@
                 <div class="card">
                     <div class="card-body">
                         <h2>Settings</h2>
-                        <form action="/profile/update" method="post">
+                        <form action="/settings/{{ request.cookies.get('username') }}" method="post">
                             <div class="mb-3">
                                 <label for="username" class="form-label">Username</label>
                                 <input type="text" class="form-control" id="username" name="username" value="{{ user.username }}" readonly>
                             </div>
                             <div class="mb-3">
                                 <label for="old_password" class="form-label">Old Password</label>
-                                <input type="password" class="form-control" id="old_password" name="password">
+                                <input type="password" class="form-control" id="old_password" name="old_password">
                             </div>
                             <div class="mb-3">
-                                <label for="password" class="form-label">New Password</label>
-                                <input type="password" class="form-control" id="password" name="password">
+                                <label for="new_password" class="form-label">New Password</label>
+                                <input type="password" class="form-control" id="new_password" name="new_password">
                             </div>
                             <div class="mb-3">
                                 <label for="confirm_password" class="form-label">Confirm New Password</label>
@@ -28,8 +28,18 @@
                             </div>
                             <button type="submit" class="btn btn-primary">Update Profile</button>
                         </form>
+                        {% if error %}
+                            <div class="align-center">
+                                {% include 'error.html.j2' %}
+                            </div>
+                        {% endif %}
+                        {% if success %}
+                            <div class="align-center">
+                                {% include 'success.html.j2' %}
+                            </div>
+                        {% endif %}
                         <hr>
-                        <a href="/channel/{{ user.username }}" class="btn btn-secondary">Go to Channel</a>
+                        <a href="http://localhost:6543/videos/{{ user.username }}" class="btn btn-secondary">Go to Channel</a>
                     </div>
                 </div>
             </div>

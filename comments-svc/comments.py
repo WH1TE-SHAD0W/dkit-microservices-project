@@ -1,8 +1,7 @@
 from venv import logger
 
 import redis
-import requests
-from flask import Flask, request, url_for, json
+from flask import Flask, request, json
 from jinja2 import FileSystemLoader, Environment
 
 app = Flask(__name__, static_url_path='/root/app/data', static_folder='/root/app/data')
@@ -13,7 +12,6 @@ redis = redis.Redis(host='comments-db', port=6379)
 def set_comment(video_id):
     comment = request.json
     logger.info(print(comment))
-    # return comment
     redis.rpush(f'comments:{video_id}', json.dumps(comment))
     return {"status": "ok"}
 
@@ -22,7 +20,6 @@ def get_comment(video_id):
     comments = redis.lrange(f'comments:{video_id}', 0, -1)
     if not comments:
         return {}
-    # return json.dumps(comments)
     decoded_comments = [comment.decode('utf-8') for comment in comments]
     logger.info(print(decoded_comments))
     return json.dumps(decoded_comments)

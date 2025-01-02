@@ -5,11 +5,13 @@
 {% block main %}
     <main class="container mt-4">
         <h2>{{ username }}'s Channel</h2>
+        {% if request.cookies.get('username') == username %}
         <div class="row mb-4">
             <div class="col-md-12">
                 <a href="http://localhost:6544/upload" class="btn btn-primary">Add Video</a>
             </div>
         </div>
+        {% endif %}
         <div class="row">
             {% for video in videos %}
                 <div class="col-md-4 mb-4 d-flex align-items-stretch">
