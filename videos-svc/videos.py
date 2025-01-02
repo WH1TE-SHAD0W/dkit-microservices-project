@@ -147,7 +147,7 @@ def user_videos(username):
     user_videos = {key: value for key, value in all_videos.items() if value.get('username') == username}
     return user_videos
 
-@app.route('/delete-video/<video_id>', methods=['DELETE'])
+@app.route('/delete-video/<video_id>')
 def delete_video(video_id):
     """
     Delete a video from the database.
@@ -159,7 +159,7 @@ def delete_video(video_id):
         dict: A status message indicating the result of the operation.
     """
     r.hdel('media', video_id)
-    return {"status": "ok"}
+    return redirect(url_for('show_videos'))
 
 @app.route('/search', methods=['GET'])
 def search():

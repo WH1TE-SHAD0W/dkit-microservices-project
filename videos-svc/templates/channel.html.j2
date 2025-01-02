@@ -16,7 +16,7 @@
             {% for video in videos %}
                 <div class="col-md-4 mb-4 d-flex align-items-stretch">
                     <div class="card">
-                        <a href="/view/{{ video.id }}">
+                        <a href="/view/{{ video.uid }}">
                             {% if video.url %}
                                 <div class="ratio ratio-16x9">
                                     <img src="{{ video.url }}" class="card-img-top" alt="{{ video.title }}" style="object-fit: cover;">
@@ -27,7 +27,7 @@
                             </div>
                         </a>
                         {% if request.cookies.get('username') == username %}
-                            <form action="/channel/{{ username }}/delete/{{ video.id }}" method="post" style="display:inline;">
+                            <form action="/delete-video/{{ video.uid }}" method="DELETE" style="display:inline;">
                                 <button type="submit" class="btn btn-danger m-2">Delete</button>
                             </form>
                         {% endif %}
