@@ -18,7 +18,7 @@ env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/r
 def upload():
     username = request.cookies.get('username')
     if username is None:
-        return  make_response(redirect('http://localhost:6545/login'))
+        return  make_response(redirect('/login'))
     if request.method == 'POST':
         logging.info(request.form)
         video_file = request.files.get('video')
@@ -46,7 +46,7 @@ def upload():
         # return upload
         requests.post('http://videos:5000/add-video', json=upload_data, timeout=5)
         logging.info( "Video uploaded")
-        return make_response(redirect('http://localhost:6543/videos'))
+        return make_response(redirect('/videos'))
     logging.info("GET request, loading website")
     output = env.get_template('upload.html.j2').render(request=request)
     return output

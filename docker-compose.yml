@@ -5,6 +5,8 @@ services:
       - "85:80"
     volumes:
       - ./gateway/nginx.conf:/etc/nginx/nginx.conf
+      - ./data:/root/app/data
+    command: /bin/sh -c "chmod -R 755 /root/app/data && chown -R nginx:nginx /root/app/data && nginx -g 'daemon off;'"
   videos:
     build: videos-svc
     ports:

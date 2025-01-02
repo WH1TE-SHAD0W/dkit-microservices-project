@@ -4,13 +4,23 @@ import os
 
 import redis
 import uuid
-from flask import Flask, request
+from flask import Flask, request, redirect, url_for, make_response
 from jinja2 import Environment, FileSystemLoader
 
 app = Flask(__name__, static_url_path='/root/app/data', static_folder='/root/app/data')
 
 r = redis.Redis(host='videos-db', port=6379)
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
+
+@app.route('/')
+def index():
+    """
+    Redirect to the videos page.
+
+    Returns:
+        Response: A redirect response to the videos page.
+    """
+    return make_response(redirect(url_for('show_videos')))
 
 def process_videos(media):
     """

@@ -38,11 +38,11 @@ def register():
             error_message = verification
         else:
             add_user(user)
-            response = make_response(redirect('http://localhost:6543/videos'))
+            response = make_response(redirect('/videos'))
             response.set_cookie('username', user['username'])
             return response
     if get_username_cookie() is not None:
-        return make_response(redirect('http://localhost:6543/videos'))
+        return make_response(redirect('/videos'))
     output = env.get_template('register.html.j2').render(request=request, error=error_message)
     return output
 
@@ -91,13 +91,13 @@ def login():
     if request.method == 'POST':
         username = verify_user()
         if username:
-            response = make_response(redirect('http://localhost:6543/videos'))
+            response = make_response(redirect('/videos'))
             response.set_cookie('username', username)
             return response
         else:
             error_message = "Invalid username or password, please try again."
     if get_username_cookie() is not None:
-        return make_response(redirect('http://localhost:6543/videos'))
+        return make_response(redirect('/videos'))
     output = env.get_template('login.html.j2').render(request=request, error=error_message)
     return output
 
@@ -145,7 +145,7 @@ def logout():
     Returns:
         Response: Redirects to the videos page.
     """
-    response = make_response(redirect('http://localhost:6543/videos'))
+    response = make_response(redirect('/videos'))
     response.delete_cookie('username')
     return response
 
@@ -219,7 +219,7 @@ def settings(username):
         output = env.get_template('settings.html.j2').render(user=user_data, error=error_message, success=success, request=request)
         return output
     else:
-        return make_response(redirect(f'http://localhost:6543/videos/{username}'))
+        return make_response(redirect(f'/videos/{username}'))
 
 
 

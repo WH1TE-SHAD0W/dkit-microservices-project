@@ -8,7 +8,7 @@
         {% if request.cookies.get('username') == username %}
         <div class="row mb-4">
             <div class="col-md-12">
-                <a href="http://localhost:6544/upload" class="btn btn-primary">Add Video</a>
+                <a href="/upload" class="btn btn-primary">Add Video</a>
             </div>
         </div>
         {% endif %}
@@ -16,7 +16,7 @@
             {% for video in videos %}
                 <div class="col-md-4 mb-4 d-flex align-items-stretch">
                     <div class="card">
-                        <a href="http://localhost:6546/view/{{ video.id }}">
+                        <a href="/view/{{ video.id }}">
                             {% if video.url %}
                                 <div class="ratio ratio-16x9">
                                     <img src="{{ video.url }}" class="card-img-top" alt="{{ video.title }}" style="object-fit: cover;">

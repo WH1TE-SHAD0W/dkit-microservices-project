@@ -33,13 +33,13 @@ def view(video_id):
 def comment(video_id):
     username = request.cookies.get('username')
     if username is None:
-        return  make_response(redirect('http://localhost:6545/login'))
+        return  make_response(redirect('/login'))
     comment = {}
     comment["text"] = request.form['comment']
     user = request.cookies.get('username')
     comment["user"] = user
     requests.post(f'http://comments:5000/set-comment/{video_id}', json=comment)
-    return make_response(redirect(f'http://localhost:6546/view/{video_id}'))
+    return make_response(redirect(f'/view/{video_id}'))
 
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)
