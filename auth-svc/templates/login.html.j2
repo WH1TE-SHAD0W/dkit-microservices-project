@@ -20,7 +20,12 @@
                             <label for="password">Password</label>
                             <input type="password" name="Password" id="password" class="form-control" required>
                         </div>
-                        <button type="submit" class="btn btn-primary">Login</button>
+                            <button type="submit" class="btn btn-primary">Login</button>
+                        {% if error %}
+                            <div class="align-center">
+                                {% include 'error.html.j2' %}
+                            </div>
+                        {% endif %}
                     </form>
                 </div>
                 <div class="card-footer text-center">

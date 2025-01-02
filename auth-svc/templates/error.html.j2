@@ -1,20 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-</head>
-<body>
-<div class="container mt-5">
-    <div class="alert alert-danger" role="alert">
-        <h1 class="alert-heading">Error</h1>
-        <p>{{ message }}</p>
-        <hr>
-        <a href="{{ url_for('register') }}" class="btn btn-primary">Go back to Register</a>
+<div class="mt-4">
+    <div class="alert alert-danger mb-2 pb-0" role="alert">
+        <p>{{ error }}</p>
     </div>
 </div>
-</body>
-</html>
