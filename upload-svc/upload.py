@@ -9,6 +9,7 @@ import redis
 import requests
 from flask import Flask, request, render_template, redirect, url_for, make_response
 from jinja2 import Environment, FileSystemLoader
+from moviepy import VideoFileClip
 
 app = Flask(__name__)
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
@@ -37,19 +38,26 @@ def upload():
         os.makedirs(video_dir, exist_ok=True)
         os.makedirs(image_dir, exist_ok=True)
 
-        video_file.save(os.path.join(video_dir, video_file.filename))
+        video_path = os.path.join(video_dir, video_file.filename)
+        video_file.save(video_path)
         if thumbnail_file:
             thumbnail_file.save(os.path.join(image_dir, thumbnail_file.filename))
-        # else:
-            # TODO: create thumbnail from video
-
-        # return upload
+        else:
+            thumbnail_path = os.path.join(image_dir, f"{os.path.splitext(video_file.filename)[0]}.png")
+            generate_thumbnail(video_path, thumbnail_path)
+            upload_data["thumbnail_filename"] = os.path.basename(thumbnail_path)
         requests.post('http://videos:5000/add-video', json=upload_data, timeout=5)
         logging.info( "Video uploaded")
         return make_response(redirect('/videos'))
     logging.info("GET request, loading website")
     output = env.get_template('upload.html.j2').render(request=request)
     return output
+
+def generate_thumbnail(video_path, thumbnail_path):
+    with VideoFileClip(video_path) as video:
+        # frame = video.get_frame(1)  # Get frame at 1 second
+        video.save_frame(thumbnail_path, t=1)
+
 
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)
