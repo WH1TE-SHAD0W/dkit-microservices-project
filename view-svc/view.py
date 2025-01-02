@@ -17,7 +17,7 @@ env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/r
 def view(video_id):
     try:
         video_data = requests.get(f'http://videos:5000/get-video/{video_id}').json()
-    except requests.exceptions.RequestException as e:
+    except requests.exceptions.RequestException:
         return "Video not found", 404
     comments = requests.get(f'http://comments:5000/get-comment/{video_id}').json()
     logging.info(print(comments))
