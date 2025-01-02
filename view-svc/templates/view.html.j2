@@ -14,8 +14,12 @@
                         </video>
                         <div class="mt-3">
                             <h1>{{ video.title }}</h1>
-                            <p><strong>Author:</strong> {{ video.username }}</p>
-                            <p><strong>Description:</strong> {{ video.description }}</p>
+                            <a class="text-body" href="http://localhost:6543/videos/{{ video.username }}"><strong>Author : {{ video.username }}</strong></a>
+                            <div class="mt-3 border p-3">
+                                <p><strong>Description:</strong></p>
+                                <hr>
+                                {{ video.description }}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -57,11 +61,10 @@
                 <div class="card mb-4">
                     <div class="card-body">
                     {% for comment in comments %}
-                        <div class="comment mt-3">
-                            <p><strong>{{ comment.user }}</strong></p>
+                        <div class="comment mt-3 border p-3">
+                            <a class="text-body" href="http://localhost:6543/videos/{{ comment.user }}"><strong>{{ comment.user }}</strong></a>
                             <p>{{ comment.text }}</p>
                         </div>
-                        <hr>
                     {% endfor %}
                     </div>
                 </div>

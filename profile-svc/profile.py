@@ -22,7 +22,7 @@ def profile(username):
         output = env.get_template('settings.html.j2').render(user=user, request=request)
         return output
     else:
-        return make_response(redirect(f'http://localhost:6548/channel/{username}'))
+        return make_response(redirect(f'http://localhost:6543/videos/{username}'))
 
 @app.route('/channel/<username>', methods=['GET', 'POST'])
 def channel(username):

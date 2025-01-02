@@ -35,18 +35,19 @@ def show_videos():
                 'author': video['username'],
                 'date_uploaded': video['date_uploaded'],
             }
-    sorted_images = sorted(images.values(), key=lambda item: item['date_uploaded'], reverse=True)
+    if images != {}:
+        sorted_images = sorted(images.values(), key=lambda item: item['date_uploaded'], reverse=True)
     output = env.get_template('videos.html.j2').render(images=sorted_images, auth=auth, request=request)
     return output
 
 @app.route('/videos/<username>', methods=['GET'])
 def channel(username):
     channel_videos = user_videos(username)
-    username = request.cookies.get('username')
-    if username is None:
+    cookie_username = request.cookies.get('username')
+    if cookie_username is None:
         auth = 'Guest'
     else:
-        auth = username
+        auth = cookie_username
     media = channel_videos
     images = {}
     for uid, video in media.items():
@@ -62,7 +63,8 @@ def channel(username):
                 'author': video['username'],
                 'date_uploaded': video['date_uploaded'],
             }
-    sorted_images = sorted(images.values(), key=lambda item: item['date_uploaded'], reverse=True)
+    if images != {}:
+        sorted_images = sorted(images.values(), key=lambda item: item['date_uploaded'], reverse=True)
     output = env.get_template('channel.html.j2').render(videos=sorted_images, username=username, auth=auth, request=request)
     return output
 
