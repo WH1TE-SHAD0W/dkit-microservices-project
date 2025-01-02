@@ -22,7 +22,9 @@ def register():
             "password": request.form['Password']
         }
         user_json = json.dumps(user)
-        # todo: check if username exists
+        if redis.get(user['username']) is not None:
+            error_message = "Username already exists, please try again."
+            return render_template('error.html.j2', message=error_message)
         redis.set(user['username'], user_json)
         response = make_response(redirect('http://localhost:6543/videos'))
         response.set_cookie('username', user['username'])
