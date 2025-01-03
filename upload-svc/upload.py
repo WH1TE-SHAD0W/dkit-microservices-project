@@ -13,7 +13,7 @@ from moviepy import VideoFileClip
 
 app = Flask(__name__)
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
-
+app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024
 
 @app.route('/upload', methods=['GET', 'POST'])
 def upload():

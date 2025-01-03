@@ -1,6 +1,4 @@
 import json
-import logging
-import os
 
 import redis
 import uuid
@@ -175,6 +173,13 @@ def search():
     all_videos = get_videos()
     matching_videos = {key: value for key, value in all_videos.items() if query.lower() in value.get('title', '').lower()}
     return show_videos(matching_videos)
+
+@app.route('/root/app/data/<path:filename>')
+def serve_file(path, filename):
+    return send_from_directory('root/app/data/', path, filename)
+
+if __name__ == '__main__':
+    app.run(debug=True)
 
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)
