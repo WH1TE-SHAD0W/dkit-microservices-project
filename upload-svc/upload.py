@@ -2,6 +2,7 @@
 import json
 import logging
 import os
+import random
 from datetime import datetime
 from importlib.resources import files
 
@@ -56,8 +57,9 @@ def upload():
 
 def generate_thumbnail(video_path, thumbnail_path):
     with VideoFileClip(video_path) as video:
-        # frame = video.get_frame(1)  # Get frame at 1 second
-        video.save_frame(thumbnail_path, t=1)
+        duration = video.duration
+        random_time = random.uniform(0, duration)
+        video.save_frame(video_path, t=random_time)
 
 
 if __name__ == '__main__':
