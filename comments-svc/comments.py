@@ -6,12 +6,11 @@ from jinja2 import FileSystemLoader, Environment
 
 app = Flask(__name__, static_url_path='/root/app/data', static_folder='/root/app/data')
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
-redis = redis.Redis(host='comments-db', port=6379)
+redis = redis.Redis(host='comments-db', port=6379, password='NGm85GpwMxAW7Dgd5kup')
 
 @app.route('/set-comment/<video_id>', methods=['POST'])
 def set_comment(video_id):
     comment = request.json
-    logger.info(print(comment))
     redis.rpush(f'comments:{video_id}', json.dumps(comment))
     return {"status": "ok"}
 
@@ -21,7 +20,6 @@ def get_comment(video_id):
     if not comments:
         return {}
     decoded_comments = [comment.decode('utf-8') for comment in comments]
-    logger.info(print(decoded_comments))
     return json.dumps(decoded_comments)
 
 @app.route('/get-comments', methods=['GET'])

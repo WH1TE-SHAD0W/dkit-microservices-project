@@ -2,12 +2,12 @@ import json
 
 import redis
 import uuid
-from flask import Flask, request, redirect, url_for, make_response
+from flask import Flask, request, redirect, url_for, make_response, send_from_directory
 from jinja2 import Environment, FileSystemLoader
 
 app = Flask(__name__, static_url_path='/root/app/data', static_folder='/root/app/data')
 
-r = redis.Redis(host='videos-db', port=6379)
+r = redis.Redis(host='videos-db', port=6379, password='K53LbReaEPqvB7gHXLkp')
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 
 @app.route('/')
@@ -174,12 +174,9 @@ def search():
     matching_videos = {key: value for key, value in all_videos.items() if query.lower() in value.get('title', '').lower()}
     return show_videos(matching_videos)
 
-@app.route('/root/app/data/<path:filename>')
-def serve_file(path, filename):
-    return send_from_directory('root/app/data/', path, filename)
-
-if __name__ == '__main__':
-    app.run(debug=True)
+# @app.route('/root/app/data/<path:filename>')
+# def serve_file(path, filename):
+#     return send_from_directory('root/app/data/', path, filename)
 
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)

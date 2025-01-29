@@ -21,10 +21,13 @@ def view(video_id):
         return "Video not found", 404
     comments = requests.get(f'http://comments:5000/get-comment/{video_id}').json()
     logging.info(print(comments))
+    logging.info(print(video_id))
     decoded_comments=[]
     if comments:
         for comment in comments:
             decoded_comments.append(json.loads(comment))
+
+
     video_url = url_for('static', filename='videos/' + video_data['username'] + '/' + video_data['video_filename'])
     output = env.get_template('view.html.j2').render(request=request, video=video_data, video_url=video_url, video_id=video_id, comments=decoded_comments)
     return output

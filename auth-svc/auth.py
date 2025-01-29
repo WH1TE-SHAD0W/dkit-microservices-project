@@ -3,6 +3,7 @@ import logging
 import os
 from uuid import uuid4
 
+import flask
 import redis
 from flask import Flask, render_template, request, redirect, url_for, json, make_response, flash
 from flask_redis import FlaskRedis
@@ -11,7 +12,7 @@ from jinja2 import FileSystemLoader, Environment
 app = Flask(__name__)
 
 redis_client = FlaskRedis(app)
-redis = redis.Redis(host='users-db', port=6379, db=0)
+redis = redis.Redis(host='users-db', port=6379, password='PyagSKhw3Pdd9LAr2p9P')
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 app.secret_key = uuid4().hex
 
@@ -220,8 +221,6 @@ def settings(username):
         return output
     else:
         return make_response(redirect(f'/videos/{username}'))
-
-
 
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)

@@ -19,7 +19,8 @@ app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024
 def upload():
     username = request.cookies.get('username')
     if username is None:
-        return  make_response(redirect('/login'))
+        response = make_response(redirect('/login/'))
+        return response
     if request.method == 'POST':
         logging.info(request.form)
         video_file = request.files.get('video')
