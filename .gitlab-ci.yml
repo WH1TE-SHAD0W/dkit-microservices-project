@@ -12,7 +12,7 @@ stages:
 before_script:
   - echo "Checking Docker status..."
   - docker info
-  - docker-compose version
+  - docker-compose -f docker-compose-prod.yml version
   - ls -l
 
 build:
@@ -33,9 +33,9 @@ test:
     - echo "Waiting for services to be ready..."
     - sleep 10  # Adjust delay if needed
     - echo "Running tests on selected services..."
-    - docker-compose -f docker-compose-prod.yml exec -T auth python /app/test_url.py
-    - docker-compose -f docker-compose-prod.yml exec -T upload python /app/test_url.py
-    - docker-compose -f docker-compose-prod.yml exec -T videos python /app/test_url.py
+    - docker-compose -f docker-compose-prod.yml exec -T auth python /root/app/test_url.py
+    - docker-compose -f docker-compose-prod.yml exec -T upload python /root/app/test_url.py
+    - docker-compose -f docker-compose-prod.yml exec -T videos python /root/app/test_url.py
     - echo "Shutting down services..."
     - docker-compose -f docker-compose-prod.yml down
 
