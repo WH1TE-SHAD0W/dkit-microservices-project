@@ -19,6 +19,7 @@ cache:
     - .cache/pip
 
 before_script:
+  - ls
   - docker compose up -d
 
 test:
