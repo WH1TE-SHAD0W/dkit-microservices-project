@@ -1,7 +1,7 @@
-image: docker:24.0.7  # or any image that has docker and docker-compose installed
+image: docker:24.0.7
 
 variables:
-  # No need to specify DOCKER_HOST for DinD, as the socket is directly mounted
+  # Using the host's Docker socket; no need for DOCKER_HOST when using Docker-out-of-Docker.
   DOCKER_TLS_CERTDIR: ""
 
 stages:
@@ -13,27 +13,31 @@ before_script:
   - echo "Checking Docker status..."
   - docker info
   - docker-compose version
-  - ls
+  - ls -l
 
 build:
   stage: build
   script:
-    - echo "Building the Docker images..."
-    - docker-compose build
+    - echo "Building Docker images using docker-compose-prod.yml..."
+    - docker-compose -f docker-compose-prod.yml build
+    - echo "Available images:"
     - docker images
 
 test:
   stage: test
   script:
-    - echo "Starting services with Docker Compose..."
+    - echo "Listing gateway configuration file for verification..."
     - ls -l ./gateway/nginx.conf
-    - docker-compose up -d  # Start services in detached mode
+    - echo "Starting services with docker-compose using docker-compose-prod.yml..."
+    - docker-compose -f docker-compose-prod.yml up -d
+    - echo "Waiting for services to be ready..."
     - sleep 10  # Adjust delay if needed
-    - echo "Running tests..."
-    - docker-compose exec -T auth-svc python /app/test_url.py
-    - docker-compose exec -T upload-svc python /app/test_url.py
-    - docker-compose exec -T videos-svc python /app/test_url.py
-    - docker-compose down
+    - echo "Running tests on selected services..."
+    - docker-compose -f docker-compose-prod.yml exec -T auth python /app/test_url.py
+    - docker-compose -f docker-compose-prod.yml exec -T upload python /app/test_url.py
+    - docker-compose -f docker-compose-prod.yml exec -T videos python /app/test_url.py
+    - echo "Shutting down services..."
+    - docker-compose -f docker-compose-prod.yml down
 
 deploy:
   stage: deploy
