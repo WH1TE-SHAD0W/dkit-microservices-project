@@ -1,10 +1,12 @@
-image: docker:latest
+image: docker:24.0.7  # Use a stable Docker version
 
 services:
-  - docker:dind  # Enable Docker-in-Docker
+  - name: docker:24.0.7-dind
+    alias: docker  # Important: Ensures correct hostname for DinD
 
 variables:
-  DOCKER_HOST: "tcp://docker:2375"  # Use the DinD service
+  DOCKER_HOST: "tcp://docker:2375"  # Connect to the DinD service
+  DOCKER_TLS_CERTDIR: ""  # Disable TLS to avoid connection issues
   DOCKER_DRIVER: overlay2
   COMPOSE_FILE: docker-compose.yml
   IMAGE_NAME: "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG"
@@ -20,9 +22,8 @@ stages:
 
 before_script:
   - echo "Checking Docker status..."
-  - docker info
+  - docker info  # Verifies Docker connection
   - docker-compose version
-  - docker --version
   - ls
 
 build:
