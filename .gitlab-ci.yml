@@ -1,31 +1,59 @@
 image: docker:latest
 
+services:
+  - docker:dind  # Enable Docker-in-Docker
+
 variables:
-  DOCKER_HOST: "unix:///var/run/docker.sock"  # Use host Docker
+  DOCKER_HOST: "tcp://docker:2375"  # Use the DinD service
+  DOCKER_DRIVER: overlay2
+  COMPOSE_FILE: docker-compose.yml
+  IMAGE_NAME: "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG"
 
 cache:
   paths:
     - .cache/pip
 
-before_script:
-  - docker info  # Check if Docker is running
-  - docker-compose version  # Ensure docker-compose is installed
-  - ls
-  - docker run hello-world
+stages:
+  - build
+  - test
+  - deploy
 
-  - docker-compose up -d  # Start services
+before_script:
+  - echo "Checking Docker status..."
+  - docker info
+  - docker-compose version
+  - docker --version
+  - ls
+
+build:
+  stage: build
+  script:
+    - echo "Building the Docker images..."
+    - docker-compose build
+    - docker images
 
 test:
+  stage: test
   script:
+    - echo "Starting services with Docker Compose..."
+    - docker-compose up -d  # Start services in detached mode
+    - echo "Waiting for services to be ready..."
+    - sleep 10  # Adjust delay if needed
+    - echo "Installing test dependencies..."
     - pip install --upgrade pip
     - pip install ruff tox
     - pip install --editable ".[test]"
+    - echo "Running tests..."
     - tox -e py,ruff
-    - python ./auth-svc/test_url.py
-    - python ./upload-svc/test_url.py
-    - python ./videos-svc/test_url.py
+    - echo "Running service-specific tests..."
+    - docker-compose exec -T auth-svc python /app/test_url.py
+    - docker-compose exec -T upload-svc python /app/test_url.py
+    - docker-compose exec -T videos-svc python /app/test_url.py
+    - echo "Shutting down services..."
+    - docker-compose down
 
 deploy:
   stage: deploy
-  script: echo "No deployment environment yet!"
+  script:
+    - echo "No deployment environment yet!"
   environment: production
