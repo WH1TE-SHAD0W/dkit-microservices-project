@@ -1,9 +1,5 @@
 image: docker:latest
 
-variables:
-  DOCKER_HOST: "unix:///var/run/docker.sock"  # Use host Docker
-  DOCKER_DRIVER: "overlay2"
-
 cache:
   paths:
     - .cache/pip
