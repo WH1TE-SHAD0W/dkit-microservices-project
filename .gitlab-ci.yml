@@ -1,36 +1,19 @@
-image: docker:24.0.7  # Use a stable Docker version
-
-services:
-  - name: docker:24.0.7-dind
-    alias: docker  # This alias is used in DOCKER_HOST
+image: docker:24.0.7  # or any image that has docker and docker-compose installed
 
 variables:
-  DOCKER_HOST: "tcp://docker:2375"  # Connect to the DinD service via its alias
-  DOCKER_TLS_CERTDIR: ""            # Disable TLS to simplify the connection
-  DOCKER_DRIVER: overlay2
+  # No need to specify DOCKER_HOST for DinD, as the socket is directly mounted
+  DOCKER_TLS_CERTDIR: ""
 
 stages:
-  - env-verify
   - build
   - test
   - deploy
 
 before_script:
-  - echo "Testing DNS resolution inside the job container:"
-  - nslookup docker || true
-  - ping -c 4 docker || true
   - echo "Checking Docker status..."
-  - docker info            # Should now successfully contact the DinD daemon
+  - docker info
   - docker-compose version
   - ls
-
-env:
-  stage:  env-verify
-  script:
-    - echo "Listing Docker networks:"
-    - docker network ls
-    - echo "Inspecting the 'bridge' network (default):"
-    - docker network inspect bridge
 
 build:
   stage: build
@@ -44,13 +27,11 @@ test:
   script:
     - echo "Starting services with Docker Compose..."
     - docker-compose up -d  # Start services in detached mode
-    - echo "Waiting for services to be ready..."
     - sleep 10  # Adjust delay if needed
     - echo "Running tests..."
     - docker-compose exec -T auth-svc python /app/test_url.py
     - docker-compose exec -T upload-svc python /app/test_url.py
     - docker-compose exec -T videos-svc python /app/test_url.py
-    - echo "Shutting down services..."
     - docker-compose down
 
 deploy:
