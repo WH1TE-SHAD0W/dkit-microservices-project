@@ -15,10 +15,21 @@ stages:
   - deploy
 
 before_script:
+  - echo "Testing DNS resolution inside the job container:"
+  - nslookup docker || true
+  - ping -c 4 docker || true
   - echo "Checking Docker status..."
   - docker info            # Should now successfully contact the DinD daemon
   - docker-compose version
   - ls
+
+env:
+  stage:  env-verify
+  script:
+    - echo "Listing Docker networks:"
+    - docker network ls
+    - echo "Inspecting the 'bridge' network (default):"
+    - docker network inspect bridge
 
 build:
   stage: build
