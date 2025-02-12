@@ -31,7 +31,7 @@ test:
     - echo "Starting services with docker-compose using docker-compose-prod.yml..."
     - docker-compose -f docker-compose-prod.yml up -d
     - echo "Waiting for services to be ready..."
-    - sleep 10  # Adjust delay if needed
+    - sleep 50 # Adjust delay if needed
     - echo "Running tests on selected services..."
     - docker-compose -f docker-compose-prod.yml exec -T auth python /root/app/test_url.py
     - docker-compose -f docker-compose-prod.yml exec -T upload python /root/app/test_url.py
