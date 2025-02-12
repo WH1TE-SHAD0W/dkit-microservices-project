@@ -1,7 +1,7 @@
 image: docker:24.0.7
 
 variables:
-  # Using the host's Docker socket; no need for DOCKER_HOST when using Docker-out-of-Docker.
+  # Use host's Docker socket; no need for DOCKER_HOST when using DooD.
   DOCKER_TLS_CERTDIR: ""
 
 stages:
@@ -24,7 +24,6 @@ build:
     - docker images
 
 test:
-  allow_failure: true
   stage: test
   script:
     - echo "Listing gateway configuration file for verification..."
@@ -32,10 +31,14 @@ test:
     - echo "Starting services with docker-compose using docker-compose-prod.yml..."
     - docker-compose -f docker-compose-prod.yml up -d
     - echo "Waiting for services to be ready..."
-    - sleep 50 # Adjust delay if needed
-    - echo "Running tests on selected services..."
+    - sleep 50  # Adjust delay if needed
+    - echo "Current services status:"
+    - docker-compose -f docker-compose-prod.yml ps
+    - echo "Running tests on auth service..."
     - docker-compose -f docker-compose-prod.yml exec -T auth python /root/app/test_url.py
-    - docker-compose -f docker-compose-prod.yml exec -T upload python /root/app/test_url.py
+    - echo "Running tests on upload service..."
+    - docker-compose -f docker-compose-prod.yml exec -T upload python /root/app/test_url.py || (echo "Upload service is not running. Logs:" && docker-compose -f docker-compose-prod.yml logs upload && exit 1)
+    - echo "Running tests on videos service..."
     - docker-compose -f docker-compose-prod.yml exec -T videos python /root/app/test_url.py
     - echo "Shutting down services..."
     - docker-compose -f docker-compose-prod.yml down
