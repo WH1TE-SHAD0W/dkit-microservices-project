@@ -11,6 +11,8 @@ before_script:
   - docker info  # Check if Docker is running
   - docker-compose version  # Ensure docker-compose is installed
   - ls
+  - docker run hello-world
+
   - docker-compose up -d  # Start services
 
 test:
