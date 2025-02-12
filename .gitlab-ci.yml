@@ -26,6 +26,7 @@ test:
   stage: test
   script:
     - echo "Starting services with Docker Compose..."
+    - ls -l ./gateway/nginx.conf
     - docker-compose up -d  # Start services in detached mode
     - sleep 10  # Adjust delay if needed
     - echo "Running tests..."
