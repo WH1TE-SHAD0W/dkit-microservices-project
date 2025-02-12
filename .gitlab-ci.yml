@@ -1,0 +1,41 @@
+image: docker:24.0.7  # or any image that has docker and docker-compose installed
+
+variables:
+  # No need to specify DOCKER_HOST for DinD, as the socket is directly mounted
+  DOCKER_TLS_CERTDIR: ""
+
+stages:
+  - build
+  - test
+  - deploy
+
+before_script:
+  - echo "Checking Docker status..."
+  - docker info
+  - docker-compose version
+  - ls
+
+build:
+  stage: build
+  script:
+    - echo "Building the Docker images..."
+    - docker-compose build
+    - docker images
+
+test:
+  stage: test
+  script:
+    - echo "Starting services with Docker Compose..."
+    - docker-compose up -d  # Start services in detached mode
+    - sleep 10  # Adjust delay if needed
+    - echo "Running tests..."
+    - docker-compose exec -T auth-svc python /app/test_url.py
+    - docker-compose exec -T upload-svc python /app/test_url.py
+    - docker-compose exec -T videos-svc python /app/test_url.py
+    - docker-compose down
+
+deploy:
+  stage: deploy
+  script:
+    - echo "No deployment environment yet!"
+  environment: production
