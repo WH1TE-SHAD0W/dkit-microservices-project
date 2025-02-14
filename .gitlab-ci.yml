@@ -19,7 +19,7 @@ build:
   stage: build
   script:
     - echo "Building Docker images using docker-compose-prod.yml..."
-    - docker-compose -f docker-compose-prod.yml build
+    - docker-compose -f docker-compose-prod.yml build --no-cache
     - echo "Available images:"
     - docker images
 
