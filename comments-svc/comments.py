@@ -1,3 +1,4 @@
+import os
 from venv import logger
 
 import redis
@@ -6,7 +7,12 @@ from jinja2 import FileSystemLoader, Environment
 
 app = Flask(__name__, static_url_path='/root/app/data', static_folder='/root/app/data')
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
-redis = redis.Redis(host='comments-db', port=6379, password='NGm85GpwMxAW7Dgd5kup')
+
+host = os.getenv('REDIS_HOST', 'comments-db')
+port = os.getenv('REDIS_PORT', 6379)
+password = os.getenv('REDIS_PASS', 'NGm85GpwMxAW7Dgd5kup')
+
+redis = redis.Redis(host=host, port=port, password=password)
 
 @app.route('/set-comment/<video_id>', methods=['POST'])
 def set_comment(video_id):

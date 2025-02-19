@@ -19,6 +19,13 @@ spec:
         - name: comments-depl
           image: culak/comments-svc:v1.0
           imagePullPolicy: Always
+          env:
+            - name: REDIS_HOST
+              value: comments-db-svc
+            - name: REDIS_PORT
+              value: "6379"
+            - name: REDIS_PASSWORD
+              value: "NGm85GpwMxAW7Dgd5kup"
           ports:
             - containerPort: 5000
               protocol: TCP

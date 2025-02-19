@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: upload-svc
+spec:
+  selector:
+    app: upload-svc
+  ports:
+    - protocol: TCP
+      port: 5000
+      targetPort: 5000
+  type: ClusterIP

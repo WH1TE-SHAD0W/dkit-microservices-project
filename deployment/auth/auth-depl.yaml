@@ -19,6 +19,13 @@ spec:
         - name: auth-depl
           image: culak/auth-svc:v1.0
           imagePullPolicy: Always
+          env:
+            - name: REDIS_HOST
+              value: auth-db-svc
+            - name: REDIS_PORT
+              value: "6379"
+            - name: REDIS_PASSWORD
+              value: "PyagSKhw3Pdd9LAr2p9P"
           ports:
             - containerPort: 5000
               protocol: TCP

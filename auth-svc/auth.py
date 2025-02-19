@@ -12,7 +12,12 @@ from jinja2 import FileSystemLoader, Environment
 app = Flask(__name__)
 
 redis_client = FlaskRedis(app)
-redis = redis.Redis(host='users-db', port=6379, password='PyagSKhw3Pdd9LAr2p9P')
+
+host = os.getenv('REDIS_HOST', 'users-db')
+port = os.getenv('REDIS_PORT', 6379)
+password = os.getenv('REDIS_PASS', 'PyagSKhw3Pdd9LAr2p9P')
+
+redis = redis.Redis(host=host, port=port, password=password)
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 app.secret_key = uuid4().hex
 

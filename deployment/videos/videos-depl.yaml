@@ -19,6 +19,13 @@ spec:
         - name: videos-depl
           image: culak/videos-svc:v1.0
           imagePullPolicy: Always
+          env:
+            - name: REDIS_HOST
+              value: videos-db-svc
+            - name: REDIS_PORT
+              value: "6379"
+            - name: REDIS_PASSWORD
+              value: "K53LbReaEPqvB7gHXLkp"
           ports:
             - containerPort: 5000
               protocol: TCP
