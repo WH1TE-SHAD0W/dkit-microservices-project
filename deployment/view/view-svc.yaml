@@ -4,7 +4,7 @@ metadata:
   name: view-svc
 spec:
   selector:
-    app: view-svc
+    app: view-depl
   ports:
     - protocol: TCP
       port: 5000

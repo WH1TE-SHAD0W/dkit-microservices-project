@@ -4,7 +4,7 @@ metadata:
   name: videos-db-svc
 spec:
   selector:
-    app: videos-db-svc
+    app: videos-db-depl
   ports:
     - protocol: TCP
       port: 6379

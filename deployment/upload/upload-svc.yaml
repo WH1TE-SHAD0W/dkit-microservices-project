@@ -4,7 +4,7 @@ metadata:
   name: upload-svc
 spec:
   selector:
-    app: upload-svc
+    app: upload-depl
   ports:
     - protocol: TCP
       port: 5000
