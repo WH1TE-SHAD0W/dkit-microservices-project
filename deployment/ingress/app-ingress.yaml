@@ -1,0 +1,95 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-ingress
+  labels:
+    app: app-ingress
+spec:
+  rules:
+    - host: localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: videos-svc
+                port:
+                  number: 5000
+          - path: /register
+            pathType: Prefix
+            backend:
+              service:
+                name: auth-svc
+                port:
+                  number: 5000
+          - path: /logout
+            pathType: Prefix
+            backend:
+              service:
+                name: auth-svc
+                port:
+                  number: 5000
+          - path: /change-password
+            pathType: Prefix
+            backend:
+              service:
+                name: auth-svc
+                port:
+                  number: 5000
+          - path: /upload
+            pathType: Prefix
+            backend:
+              service:
+                name: upload-svc
+                port:
+                  number: 5000
+          - path: /videos
+            pathType: Prefix
+            backend:
+              service:
+                name: videos-svc
+                port:
+                  number: 5000
+          - path: /login
+            pathType: Prefix
+            backend:
+              service:
+                name: auth-svc
+                port:
+                  number: 5000
+          - path: /root/app/data
+            pathType: Prefix
+            backend:
+              service:
+                name: videos-svc
+                port:
+                  number: 5000
+          - path: /search
+            pathType: Prefix
+            backend:
+              service:
+                name: videos-svc
+                port:
+                  number: 5000
+          - path: /view
+            pathType: Prefix
+            backend:
+              service:
+                name: view-svc
+                port:
+                  number: 5000
+          - path: /delete-video
+            pathType: Prefix
+            backend:
+              service:
+                name: videos-svc
+                port:
+                  number: 5000
+          - path: /settings
+            pathType: Prefix
+            backend:
+              service:
+                name: auth-svc
+                port:
+                  number: 5000

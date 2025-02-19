@@ -1,0 +1,44 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: default
+
+resources:
+  - auth/auth-db-depl.yaml
+  - auth/auth-db-storage.yaml
+  - auth/auth-db-svc.yaml
+  - auth/auth-depl.yaml
+  - auth/auth-svc.yaml
+  - comments/comments-db-depl.yaml
+  - comments/comments-db-storage.yaml
+  - comments/comments-db-svc.yaml
+  - comments/comments-depl.yaml
+  - comments/comments-svc.yaml
+  - videos/videos-db-depl.yaml
+  - videos/videos-db-storage.yaml
+  - videos/videos-db-svc.yaml
+  - videos/videos-depl.yaml
+  - videos/videos-svc.yaml
+  - upload/upload-depl.yaml
+  - upload/upload-svc.yaml
+  - view/view-depl.yaml
+  - view/view-svc.yaml
+  - ingress/app-ingress.yaml
+
+images:
+  - name: culak/auth-svc
+    newTag: v1.0
+  - name: culak/comments-svc
+    newTag: v1.0
+  - name: culak/videos-svc
+    newTag: v1.0
+  - name: culak/upload-svc
+    newTag: v1.0
+  - name: culak/view-svc
+    newTag: v1.0
+  - name: culak/auth-db
+    newTag: v1.0
+  - name: culak/comments-db
+    newTag: v1.0
+  - name: culak/videos-db
+    newTag: v1.0
