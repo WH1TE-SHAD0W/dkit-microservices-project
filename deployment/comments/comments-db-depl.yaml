@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: comments-db-depl
+  labels:
+    app: comments-db-depl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: comments-db-depl
+  template:
+    metadata:
+      name: comments-db-depl
+      labels:
+        app: comments-db-depl
+    spec:
+      containers:
+        - name: comments-db-depl
+          image: culak/comments-db:v1.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 6379
+              protocol: TCP
+      restartPolicy: Always
+      

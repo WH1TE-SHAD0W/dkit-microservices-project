@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-db-depl
+  labels:
+    app: auth-db-depl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth-db-depl
+  template:
+    metadata:
+      name: auth-db-depl
+      labels:
+        app: auth-db-depl
+    spec:
+      volumes:
+        - name: auth-db-pv
+          persistentVolumeClaim:
+            claimName: auth-db-pvc
+      containers:
+        - name: auth-db-depl
+          image: culak/auth-db:v1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 6379
+              protocol: TCP
+      restartPolicy: Always

@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: videos-depl
+  labels:
+    app: videos-depl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: videos-depl
+  template:
+    metadata:
+      name: videos-depl
+      labels:
+        app: videos-depl
+    spec:
+      containers:
+        - name: videos-depl
+          image: culak/videos-svc:v1.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+              protocol: TCP
+      restartPolicy: Always
+      

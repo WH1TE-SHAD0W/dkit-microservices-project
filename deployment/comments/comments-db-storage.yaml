@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: comments-db-pv
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 100Mi
+  volumeMode: Filesystem
+  accessModes :
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  hostPath :
+    path: /comments-db/prod
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata :
+  name: comments-db-pvc
+spec:
+  storageClassName: manual
+  resources :
+    requests :
+      storage: 100Mi
+  volumeMode: Filesystem
+  accessModes :
+    - ReadWriteOnce

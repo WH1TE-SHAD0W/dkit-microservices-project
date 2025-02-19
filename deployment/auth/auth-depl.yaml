@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-depl
+  labels:
+    app: auth-depl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth-depl
+  template:
+    metadata:
+      name: auth-depl
+      labels:
+        app: auth-depl
+    spec:
+      containers:
+        - name: auth-depl
+          image: culak/auth-svc:v1.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+              protocol: TCP
+      restartPolicy: Always
+      
