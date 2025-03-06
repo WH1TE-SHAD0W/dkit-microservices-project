@@ -31,5 +31,5 @@ variable "username" {
 variable "subscription_id" {
   type        = string
   description = "The Azure subscription ID."
-  default     = "00000000-0000-0000-0000-000000000000"
+  # default     = "00000000-0000-0000-0000-000000000000"
 }

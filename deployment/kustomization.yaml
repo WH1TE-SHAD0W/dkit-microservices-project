@@ -1,9 +1,10 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: default
+namespace: app-microservices
 
 resources:
+  - namespace.yaml
   - auth/auth-db-depl.yaml
   - auth/auth-db-storage.yaml
   - auth/auth-db-svc.yaml

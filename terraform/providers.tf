@@ -18,13 +18,30 @@ terraform {
       source  = "hashicorp/time"
       version = "0.9.1"
     }
+    kustomization = {
+      source  = "kbst/kustomization"
+      version = "0.9.0"
+    }
+    kubernetes = {
+      source = "hashicorp/kubernetes"
+      version = "2.36.0"
+    }
   }
 }
 
 provider "azurerm" {
-  features {
-    subscription {
-      id = var.subscription_id
-    }
-  }
+  features {}
+  subscription_id = var.subscription_id
+}
+
+provider "kustomization" {
+  # one of kubeconfig_path, kubeconfig_raw or kubeconfig_incluster must be set
+
+  # kubeconfig_path = "/.kube/config"
+  # can also be set using KUBECONFIG_PATH environment variable
+
+  # kubeconfig_raw = data.template_file.kubeconfig.rendered
+  kubeconfig_raw = azurerm_kubernetes_cluster.k8s.kube_config_raw
+
+  # kubeconfig_incluster = true
 }

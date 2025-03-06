@@ -43,3 +43,24 @@ resource "azurerm_kubernetes_cluster" "k8s" {
     load_balancer_sku = "standard"
   }
 }
+
+data "kustomization_build" "manifests" {
+  path = "${path.module}/../deployment"
+}
+
+resource "kustomization_resource" "p0" {
+  for_each = data.kustomization_build.manifests.ids_prio[0]
+  manifest = data.kustomization_build.manifests.manifests[each.value]
+}
+
+resource "kustomization_resource" "p1" {
+  for_each   = data.kustomization_build.manifests.ids_prio[1]
+  manifest   = data.kustomization_build.manifests.manifests[each.value]
+  depends_on = [kustomization_resource.p0]
+}
+
+resource "kustomization_resource" "p2" {
+  for_each   = data.kustomization_build.manifests.ids_prio[2]
+  manifest   = data.kustomization_build.manifests.manifests[each.value]
+  depends_on = [kustomization_resource.p1]
+}
