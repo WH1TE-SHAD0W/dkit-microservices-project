@@ -5,18 +5,15 @@ namespace: app-microservices
 
 resources:
   - namespace.yaml
-  - auth/auth-db-depl.yaml
-  - auth/auth-db-storage.yaml
+  - auth/auth-db-ss.yaml
   - auth/auth-db-svc.yaml
   - auth/auth-depl.yaml
   - auth/auth-svc.yaml
-  - comments/comments-db-depl.yaml
-  - comments/comments-db-storage.yaml
+  - comments/comments-db-ss.yaml
   - comments/comments-db-svc.yaml
   - comments/comments-depl.yaml
   - comments/comments-svc.yaml
-  - videos/videos-db-depl.yaml
-  - videos/videos-db-storage.yaml
+  - videos/videos-db-ss.yaml
   - videos/videos-db-svc.yaml
   - videos/videos-depl.yaml
   - videos/videos-svc.yaml
@@ -26,20 +23,51 @@ resources:
   - view/view-svc.yaml
   - ingress/app-ingress.yaml
 
+configMapGenerator:
+  - name: auth-env-config
+    envs:
+      - auth-config.env
+  - name: comments-env-config
+    envs:
+      - comments-config.env
+  - name: videos-env-config
+    envs:
+      - videos-config.env
+
+secretGenerator:
+  - name: auth-secrets
+    envs:
+      - auth-secrets.env
+  - name: comments-secrets
+    envs:
+      - comments-secrets.env
+  - name: videos-secrets
+    envs:
+      - videos-secrets.env
+
 images:
-  - name: culak/auth-svc
+  - name: auth-svc
+    newName: culak/auth-svc
     newTag: v1.0
-  - name: culak/comments-svc
+  - name: comments-svc
+    newName: culak/comments-svc
     newTag: v1.0
-  - name: culak/videos-svc
+  - name: videos-svc
+    newName: culak/videos-svc
     newTag: v1.0
-  - name: culak/upload-svc
+  - name: upload-svc
+    newName: culak/upload-svc
     newTag: v1.0
-  - name: culak/view-svc
+  - name: view-svc
+    newName: culak/view-svc
     newTag: v1.0
-  - name: culak/auth-db
+  - name: auth-db
+    newName: culak/auth-db
     newTag: v1.0
   - name: culak/comments-db
+    newName: culak/comments-db
     newTag: v1.0
-  - name: culak/videos-db
+  - name: videos-db
+    newName: culak/videos-db
     newTag: v1.0
+

@@ -17,15 +17,13 @@ spec:
     spec:
       containers:
         - name: auth-depl
-          image: culak/auth-svc:v1.0
+          image: auth-svc
           imagePullPolicy: Always
-          env:
-            - name: REDIS_HOST
-              value: auth-db-svc
-            - name: REDIS_PORT
-              value: "6379"
-            - name: REDIS_PASSWORD
-              value: "PyagSKhw3Pdd9LAr2p9P"
+          envFrom:
+            - configMapRef:
+                name: auth-env-config
+            - secretRef:
+                name: auth-secrets
           ports:
             - containerPort: 5000
               protocol: TCP

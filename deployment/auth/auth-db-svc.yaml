@@ -4,7 +4,7 @@ metadata:
   name: auth-db-svc
 spec:
   selector:
-    app: auth-db-depl
+    app: auth-db
   ports:
     - protocol: TCP
       port: 6379

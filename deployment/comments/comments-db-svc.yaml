@@ -4,7 +4,7 @@ metadata:
   name: comments-db-svc
 spec:
   selector:
-    app: comments-db-depl
+    app: comments-db
   ports:
     - protocol: TCP
       port: 6379

@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: upload-depl
-          image: culak/upload-svc:v1.0
+          image: upload-svc
           imagePullPolicy: Always
           ports:
             - containerPort: 5000
