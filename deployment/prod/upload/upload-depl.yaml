@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: upload-depl
+  labels:
+    app: upload-depl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: upload-depl
+  template:
+    metadata:
+      name: upload-depl
+      labels:
+        app: upload-depl
+    spec:
+      containers:
+        - name: upload-depl
+          image: upload-svc
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+              protocol: TCP
+      restartPolicy: Always
+      

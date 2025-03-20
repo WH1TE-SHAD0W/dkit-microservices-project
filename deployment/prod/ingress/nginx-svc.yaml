@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-svc
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-resource-group: "${azurerm_resource_group.rg.name}"
+    service.beta.kubernetes.io/azure-pip-name: "az-k8s-lb-ip"
+    service.beta.kubernetes.io/azure-dns-label-name: "${random_pet.azurerm_kubernetes_cluster_dns_prefix.id}"
+spec:
+  selector:
+    app: nginx-depl
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: LoadBalancer

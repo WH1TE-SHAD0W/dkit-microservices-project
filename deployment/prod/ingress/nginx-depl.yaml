@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-depl
+  labels:
+    app: nginx-depl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-depl
+  template:
+    metadata:
+      name: nginx-depl
+      labels:
+        app: nginx-depl
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              protocol: TCP
+      restartPolicy: Always
+      

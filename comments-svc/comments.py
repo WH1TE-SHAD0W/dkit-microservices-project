@@ -12,6 +12,8 @@ host = os.getenv('REDIS_HOST', 'comments-db')
 port = os.getenv('REDIS_PORT', 6379)
 password = os.getenv('REDIS_PASS', 'NGm85GpwMxAW7Dgd5kup')
 
+
+
 redis = redis.Redis(host=host, port=port, password=password)
 
 @app.route('/set-comment/<video_id>', methods=['POST'])

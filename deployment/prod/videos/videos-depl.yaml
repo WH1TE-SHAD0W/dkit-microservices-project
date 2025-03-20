@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: videos-depl
+  labels:
+    app: videos-depl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: videos-depl
+  template:
+    metadata:
+      name: videos-depl
+      labels:
+        app: videos-depl
+    spec:
+      containers:
+        - name: videos-depl
+          image: videos-svc
+          imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: videos-env-config
+            - secretRef:
+                name: videos-secrets
+          ports:
+            - containerPort: 5000
+              protocol: TCP
+      restartPolicy: Always
+      

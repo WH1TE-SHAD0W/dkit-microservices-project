@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: comments-db
+  labels:
+    app: comments-db
+spec:
+  serviceName: "comments-db-svc"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: comments-db
+  template:
+    metadata:
+      labels:
+        app: comments-db
+    spec:
+      containers:
+        - name: comments-db
+          image: comments-db
+          ports:
+            - containerPort: 6379
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
