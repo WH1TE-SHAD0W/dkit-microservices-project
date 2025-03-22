@@ -1,12 +1,3 @@
-terraform {
-  required_providers {
-    azurestack = {
-      source  = "hashicorp/azurestack"
-      version = "1.0.0"
-    }
-  }
-}
-# Generate random resource group name
 resource "random_pet" "rg_name" {
   prefix = var.resource_group_name_prefix
 }
@@ -30,17 +21,18 @@ resource "azurerm_public_ip" "external_lb_ip" {
   resource_group_name     = azurerm_resource_group.rg.name
   allocation_method       = "Static"
   idle_timeout_in_minutes = 30
+  sku                     = "Standard"
 }
 
 resource "azurerm_virtual_network" "vnet" {
-  address_space = [10.0.0.0/16]
+  address_space = ["10.0.0.0/16"]
   location            = azurerm_resource_group.rg.location
   name                = "az-k8s-vnet"
   resource_group_name = azurerm_resource_group.rg.name
 }
 
 resource "azurerm_subnet" "lb-subnet" {
-  address_prefixes = [10.0.1.0/24]
+  address_prefixes = ["10.0.1.0/24"]
   name                 = "az-k8s-subnet-lb"
   resource_group_name  = azurerm_resource_group.rg.name
   virtual_network_name = azurerm_virtual_network.vnet.name
@@ -54,18 +46,19 @@ resource "azurerm_lb" "external_lb" {
     name = "az-k8s-lb-ip"
     public_ip_address_id = azurerm_public_ip.external_lb_ip.id
   }
-}
-
-resource "azurerm_public_ip" "aks_public_ip" {
-  allocation_method   = "static"
-  location            = azurerm_resource_group.rg.location
-  name                = "aks-public-ip"
-  resource_group_name = azurerm_resource_group.rg.name
+  sku = "Standard"
 }
 
 resource "azurerm_lb_backend_address_pool" "external-lb-backend-pool" {
   loadbalancer_id = azurerm_lb.external_lb.id
   name            = "az-k8s-lb-backend-pool"
+}
+
+resource "azurerm_lb_backend_address_pool_address" "backend_pool_address" {
+  backend_address_pool_id = azurerm_lb_backend_address_pool.external-lb-backend-pool.id
+  name                    = "external-lb-backend-pool-address"
+  virtual_network_id = azurerm_virtual_network.vnet.id
+  ip_address             = "10.0.52.54"
 }
 
 resource "azurerm_lb_probe" "external_lb_probe" {
@@ -80,13 +73,14 @@ resource "azurerm_lb_probe" "external_lb_probe" {
 
 resource "azurerm_lb_rule" "external-lb-rule" {
   backend_port                   = 80
-  frontend_ip_configuration_name = azurerm_lb.external_lb.frontend_ip_configuration[0].id
+  frontend_ip_configuration_name = azurerm_lb.external_lb.frontend_ip_configuration[0].name
   frontend_port                  = 80
   loadbalancer_id                = azurerm_lb.external_lb.id
   name                           = "az-k8s-lb-rule"
   protocol                       = "Tcp"
   probe_id = azurerm_lb_probe.external_lb_probe.id
   backend_address_pool_ids      = [azurerm_lb_backend_address_pool.external-lb-backend-pool.id]
+  depends_on = [azurerm_lb.external_lb]
 }
 
 resource "azurerm_kubernetes_cluster" "k8s" {

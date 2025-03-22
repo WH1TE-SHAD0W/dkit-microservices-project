@@ -9,7 +9,7 @@ metadata:
     kubernetes.io/ingress.class: nginx
 spec:
   rules:
-    - host: localhost
+    - host: azurelynx.duckdns.org
       http:
         paths:
           - path: /upload
