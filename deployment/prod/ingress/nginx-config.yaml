@@ -4,38 +4,87 @@ metadata:
   name: nginx-config
 data:
   nginx.conf: |
-    user  nginx;
-    worker_processes  1;
-    error_log  /var/log/nginx/error.log warn;
-    pid        /var/run/nginx.pid;
-    events {
-        worker_connections  1024;
+    user nginx;
+      worker_processes auto;
+      error_log /var/log/nginx/error.log notice;
+      pid /var/run/nginx.pid;
+      
+      events {
+      worker_connections 1024;
     }
-    http {
-      include       /etc/nginx/mime.types;
-      default_type  application/octet-stream;
-      log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
-                          '$status $body_bytes_sent "$http_referer" '
-                          '"$http_user_agent" "$http_x_forwarded_for"';
-      access_log  /var/log/nginx/access.log  main;
-      sendfile        on;
-      keepalive_timeout  65;
+      
+      http {
+      include /etc/nginx/mime.types;
+      
       server {
-        listen 80;
-
-        server_name ~^(?<subdomain>.*?)\.;
-        resolver kube-dns.kube-system.svc.cluster.local valid=5s;
-
-        location /healthz {
-          return 200;
-        }
-
-        location / {
-          proxy_set_header Upgrade $http_upgrade;
-          proxy_set_header Connection "Upgrade";
-          proxy_pass http://$subdomain.msce0.svc.cluster.local;
-          proxy_set_header Host $host;
-          proxy_http_version 1.1;
-        }
+      listen 80;
+      server_name localhost;
+      client_max_body_size 100M;
+      
+      location / {
+      proxy_pass http://videos-svc:5000/videos;
+      }
+      
+      location /register {
+      proxy_pass http://auth-svc:5000;
+      }
+      
+      location /logout {
+      proxy_pass http://auth:-svc5000;
+      }
+      
+      location /change-password {
+      proxy_pass http://auth-svc:5000;
+      }
+      
+      location /upload {
+      proxy_pass http://upload-svc:5000;
+      }
+      
+      location /videos {
+      proxy_pass http://videos-svc:5000;
+      }
+      
+      location /login/ {
+      proxy_pass http://auth-svc:5000/login;
+      }
+      
+      location /root/app/data/ {
+      proxy_pass http://videos-svc:5000/root/app/data/;
+      }
+      
+      location /search {
+      proxy_pass http://videos-svc:5000/search;
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto $scheme;
+      }
+      
+      location /view/ {
+      proxy_pass http://view-svc:5000/view/;
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto $scheme;
+      }
+      
+      location /videos/ {
+      proxy_pass http://videos-svc:5000/videos/;
+      }
+      
+      location /delete-video/ {
+      proxy_pass http://videos-svc:5000/delete-video/;
+      }
+      
+      location /settings/ {
+      proxy_pass http://auth-svc:5000/settings/;
+      }
+      
+      error_page 500 502 503 504 /50x.html;
+      
+      location = /50x.html {
+      root /usr/share/nginx/html;
+      }
       }
     }

@@ -17,10 +17,18 @@ spec:
     spec:
       containers:
         - name: nginx
-          image: nginx:alpine
+          image:  mcr.microsoft.com/azuredocs/aks-helloworld:v1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
               protocol: TCP
+#          volumeMounts:
+#            - name: nginx-config-volume
+#              mountPath: /etc/nginx/nginx.conf
+#              subPath: nginx.conf
+#      volumes:
+#        - name: nginx-config-volume
+#          configMap:
+#            name: nginx-config
       restartPolicy: Always
       
