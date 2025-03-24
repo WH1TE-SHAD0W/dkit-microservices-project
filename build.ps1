@@ -1,4 +1,4 @@
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Marek
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope agimus
 
 # Build service images from root Dockerfiles
 docker build -t culak/auth-svc:v1.0 -f auth.Dockerfile .
@@ -6,6 +6,9 @@ docker build -t culak/comments-svc:v1.0 -f comments.Dockerfile .
 docker build -t culak/videos-svc:v1.0 -f videos.Dockerfile .
 docker build -t culak/upload-svc:v1.0 -f upload.Dockerfile .
 docker build -t culak/view-svc:v1.0 -f view.Dockerfile .
+
+# Build gateway image for AKS
+docker build -t culak/nginx-gateway:v1.0 -f /deployment/prod/ingress/nginx.Dockerfile .
 
 # Build Redis images from subdirectories
 docker build -t culak/auth-db:v1.0 -f users-db/users-redis.dockerfile ./users-db
@@ -18,6 +21,9 @@ docker image push culak/comments-svc:v1.0
 docker image push culak/videos-svc:v1.0
 docker image push culak/upload-svc:v1.0
 docker image push culak/view-svc:v1.0
+
+# Push gateway image
+docker image push culak/nginx-gateway:v1.0
 
 # Push Redis images
 docker image push culak/auth-db:v1.0

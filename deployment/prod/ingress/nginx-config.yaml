@@ -30,7 +30,7 @@ data:
       }
       
       location /logout {
-      proxy_pass http://auth:-svc5000;
+      proxy_pass http://auth:-svc:5000;
       }
       
       location /change-password {
