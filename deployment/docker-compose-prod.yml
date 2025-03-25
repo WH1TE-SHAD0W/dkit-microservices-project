@@ -1,7 +1,7 @@
 services:
   gateway:
     build:
-        context: .
+        context: ./../
         dockerfile: nginx.Dockerfile
     ports:
       - "80:80"
@@ -9,14 +9,14 @@ services:
       - ./data:/root/app/data:rw
   videos:
     build:
-      context: .
-      dockerfile: videos.Dockerfile
+      context: ./../
+      dockerfile: videos-svc/prod.Dockerfile
     volumes:
       - ./data:/root/app/data
   upload:
     build:
-      context: .
-      dockerfile: upload.Dockerfile
+      context: ./../
+      dockerfile: upload-svc/prod.Dockerfile
     volumes:
       - ./data:/root/app/data
   videos-db:
@@ -29,14 +29,14 @@ services:
         - ./videos-db/data:/data
   view:
     build:
-      context: .
-      dockerfile: view.Dockerfile
+      context: ./../
+      dockerfile: view-svc/prod.Dockerfile
     volumes:
       - ./data:/root/app/data
   auth:
     build:
-      context: .
-      dockerfile: prod.Dockerfile
+      context: ./../
+      dockerfile: auth-svc/prod.Dockerfile
   users-db:
     build:
       context: ./users-db
@@ -47,11 +47,11 @@ services:
       - ./users-db/data:/data
   comments:
     build:
-      context: .
-      dockerfile: comments.Dockerfile
+      context: ./../
+      dockerfile: comments-svc/prod.Dockerfile
   comments-db:
     build:
-        context: ./comments-db
+        context: ./comments-db/p
         dockerfile: comments-redis.dockerfile
     ports:
       - "6382:6379"

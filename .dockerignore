@@ -1,3 +1,11 @@
 /auth-svc/dev.Dockerfile
 /auth-svc/prod.Dockerfile
+/comments-svc/dev.Dockerfile
+/comments-svc/prod.Dockerfile
+/videos-svc/dev.Dockerfile
+/videos-svc/prod.Dockerfile
+/upload-svc/dev.Dockerfile
+/upload-svc/prod.Dockerfile
+/view-svc/dev.Dockerfile
+/view-svc/prod.Dockerfile
 .dockerignore

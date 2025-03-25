@@ -5,12 +5,12 @@ cd ..
 # Build service images from root Dockerfiles
 docker build -t culak/auth-svc:v1.0 -f auth-svc/prod.Dockerfile .
 docker build -t culak/comments-svc:v1.0 -f deployment/comments.Dockerfile .
-#docker build -t culak/videos-svc:v1.0 -f videos.Dockerfile .
-#docker build -t culak/upload-svc:v1.0 -f upload.Dockerfile .
-#docker build -t culak/view-svc:v1.0 -f view.Dockerfile .
+#docker build -t culak/videos-svc:v1.0 -f videos.dev.dev.dev.dev.Dockerfile .
+#docker build -t culak/upload-svc:v1.0 -f upload.dev.dev.dev.dev.Dockerfile .
+#docker build -t culak/view-svc:v1.0 -f view.dev.dev.dev.dev.Dockerfile .
 #
 ## Build gateway image for AKS
-#docker build -t culak/nginx-gateway:v1.0 -f /deployment/prod/ingress/nginx.Dockerfile .
+#docker build -t culak/nginx-gateway:v1.0 -f /deployment/prod/ingress/nginx.dev.dev.dev.dev.Dockerfile .
 #
 ## Build Redis images from subdirectories
 #docker build -t culak/auth-db:v1.0 -f users-db/users-redis.dockerfile ./users-db
