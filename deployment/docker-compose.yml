@@ -41,7 +41,7 @@ services:
   auth:
     build:
       context: ./
-      dockerfile: ./auth-svc/Dockerfile
+      dockerfile: ./auth-svc/dev.Dockerfile
     ports:
       - "6545:5000"
     volumes:

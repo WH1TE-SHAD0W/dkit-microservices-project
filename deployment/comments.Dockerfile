@@ -5,11 +5,11 @@ FROM python:3.9-slim
 WORKDIR /root/app
 
 # Copy the current directory contents into the container at /root/app
-COPY ./comments-svc /root/app
+COPY ./../comments-svc /root/app
 
 # Ensure the resources directory exists and copy the specific file
 RUN mkdir -p /root/app/resources
-COPY ./resources/ /root/app/resources/
+COPY ./../resources/ /root/app/resources/
 
 
 # Install any needed packages specified in requirements.txt

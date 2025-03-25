@@ -1,0 +1,3 @@
+/auth-svc/dev.Dockerfile
+/auth-svc/prod.Dockerfile
+.dockerignore

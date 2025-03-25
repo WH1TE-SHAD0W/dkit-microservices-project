@@ -36,7 +36,7 @@ services:
   auth:
     build:
       context: .
-      dockerfile: auth.Dockerfile
+      dockerfile: prod.Dockerfile
   users-db:
     build:
       context: ./users-db
