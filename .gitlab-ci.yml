@@ -24,7 +24,7 @@ build:
   environment: production
   script:
     - echo "Running build script"
-    - python3 /deployment/build.py
+    - python3 deployment/build.py
     - echo "Build script successfull"
 
 
