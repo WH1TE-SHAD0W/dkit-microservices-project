@@ -17,11 +17,19 @@ spec:
     spec:
       containers:
         - name: nginx
-          image:  culak/nginx-gateway:v1.0
+          image: gateway-aks
           imagePullPolicy: Always
           ports:
             - containerPort: 80
               protocol: TCP
               name: http
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: nginx-config
       restartPolicy: Always
       
