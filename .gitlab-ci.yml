@@ -1,4 +1,14 @@
-image: docker:24.0.7
+image: python:3.9-bullseye
+
+before_script:
+  - apt-get update
+  - apt-get install -y apt-transport-https ca-certificates curl gnupg lsb-release
+  - curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+  - echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/debian $(lsb_release -cs) stable" > /etc/apt/sources.list.d/docker.list
+  - apt-get update
+  - apt-get install -y docker-ce-cli
+  - docker info
+  - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin
 
 variables:
   # Use host's Docker socket; no need for DOCKER_HOST when using DooD.
@@ -9,19 +19,14 @@ stages:
   - test
   - deploy
 
-before_script:
-  - echo "Checking Docker status..."
-  - docker info
-  - docker-compose -f docker-compose-prod.yml version
-  - ls -l
-
 build:
   stage: build
+  environment: production
   script:
-    - echo "Building Docker images using docker-compose-prod.yml..."
-    - docker-compose -f docker-compose-prod.yml build --no-cache
-    - echo "Available images:"
-    - docker images
+    - echo "Running build script"
+    - python3 build.py
+    - echo "Build script successfull"
+
 
 test:
   stage: test
