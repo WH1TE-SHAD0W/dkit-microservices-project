@@ -1,27 +1,24 @@
 services:
   gateway:
-    image: nginx:latest
+    build:
+        context: ./../
+        dockerfile: nginx.Dockerfile
     ports:
       - "80:80"
     volumes:
-      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./data:/root/app/data:rw
   videos:
-    build: videos-svc
-    ports:
-      - "6543:5000"
+    build:
+      context: ./../
+      dockerfile: videos-svc/prod.Dockerfile
     volumes:
-      - ./videos-svc:/root/app
       - ./data:/root/app/data
-      - ./resources:/root/app/resources
   upload:
-    build: upload-svc
-    ports:
-      - "6544:5000"
+    build:
+      context: ./../
+      dockerfile: upload-svc/prod.Dockerfile
     volumes:
-      - ./upload-svc:/root/app
       - ./data:/root/app/data
-      - ./resources:/root/app/resources
   videos-db:
     build:
       context: ./videos-db
@@ -31,22 +28,15 @@ services:
     volumes:
         - ./videos-db/data:/data
   view:
-    build: ./view-svc
-    ports:
-      - "6546:5000"
+    build:
+      context: ./../
+      dockerfile: view-svc/prod.Dockerfile
     volumes:
-      - ./view-svc:/root/app
       - ./data:/root/app/data
-      - ./resources:/root/app/resources
   auth:
     build:
-      context: ./
-      dockerfile: ./auth-svc/Dockerfile
-    ports:
-      - "6545:5000"
-    volumes:
-      - ./auth-svc:/root/app
-      - ./resources:/root/app/resources
+      context: ./../
+      dockerfile: auth-svc/prod.Dockerfile
   users-db:
     build:
       context: ./users-db
@@ -56,14 +46,12 @@ services:
     volumes:
       - ./users-db/data:/data
   comments:
-    build: ./comments-svc
-    ports:
-      - "6547:5000"
-    volumes:
-      - ./comments-svc:/root/app
+    build:
+      context: ./../
+      dockerfile: comments-svc/prod.Dockerfile
   comments-db:
     build:
-        context: ./comments-db
+        context: ./comments-db/p
         dockerfile: comments-redis.dockerfile
     ports:
       - "6382:6379"

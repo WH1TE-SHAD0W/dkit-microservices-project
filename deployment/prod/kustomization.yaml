@@ -21,7 +21,6 @@ resources:
   - upload/upload-svc.yaml
   - view/view-depl.yaml
   - view/view-svc.yaml
-  - ingress/app-ingress.yaml
   - ingress/nginx-depl.yaml
   - ingress/nginx-svc.yaml
   - ingress/nginx-config.yaml
@@ -67,10 +66,13 @@ images:
   - name: auth-db
     newName: culak/auth-db
     newTag: v1.0
-  - name: culak/comments-db
+  - name: comments-db
     newName: culak/comments-db
     newTag: v1.0
   - name: videos-db
     newName: culak/videos-db
     newTag: v1.0
+  - name: gateway-aks
+    newName: nginx
+    newTag: alpine3.19
 
