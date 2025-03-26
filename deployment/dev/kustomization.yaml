@@ -22,6 +22,7 @@ resources:
   - view/view-depl.yaml
   - view/view-svc.yaml
   - ingress/app-ingress.yaml
+  - data/data.yaml
 
 configMapGenerator:
   - name: auth-env-config
@@ -64,7 +65,7 @@ images:
   - name: auth-db
     newName: culak/auth-db
     newTag: v1.0
-  - name: culak/comments-db
+  - name: comments-db
     newName: culak/comments-db
     newTag: v1.0
   - name: videos-db

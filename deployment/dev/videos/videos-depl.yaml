@@ -27,5 +27,12 @@ spec:
           ports:
             - containerPort: 5000
               protocol: TCP
+          volumeMounts:
+            - name: shared-data
+              mountPath: /data
+      volumes:
+        - name: shared-data
+          persistentVolumeClaim:
+            claimName: data-pvc
       restartPolicy: Always
       

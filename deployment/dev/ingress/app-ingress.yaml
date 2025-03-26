@@ -4,6 +4,8 @@ metadata:
   name: app-ingress
   labels:
     app: app-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
 spec:
   rules:
     - host: localhost

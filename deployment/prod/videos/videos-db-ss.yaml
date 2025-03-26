@@ -23,6 +23,10 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+          envFrom:
+            - secretRef:
+                name: videos-secrets
+
   volumeClaimTemplates:
     - metadata:
         name: data

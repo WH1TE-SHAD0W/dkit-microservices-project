@@ -16,7 +16,7 @@ RUN pip install --no-cache-dir -r requirements.txt && \
     adduser -S dockeruser -G dockeruser && \
     chown -R dockeruser:dockeruser /root/app
 
-# Make port 5000 available to the world outside this container
+# Make port 5000 available to the world outside this containerw
 EXPOSE 5000
 
 # Define environment variable
