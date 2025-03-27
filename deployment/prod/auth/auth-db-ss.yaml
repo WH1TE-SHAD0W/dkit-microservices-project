@@ -23,6 +23,9 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+          envFrom:
+            - secretRef:
+                name: auth-secrets
   volumeClaimTemplates:
     - metadata:
         name: data
