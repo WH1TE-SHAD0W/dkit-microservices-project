@@ -79,7 +79,7 @@ def upload():
                         return "Failed to generate thumbnail", 500
 
                 try:
-                    response = requests.post('http://videos:5000/add-video', json=upload_data, timeout=5)
+                    response = requests.post('/add-video', json=upload_data, timeout=5)
                     response.raise_for_status()
                 except requests.exceptions.RequestException as e:
                     logging.error(f"Failed to notify videos service: {e}")

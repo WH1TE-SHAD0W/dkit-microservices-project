@@ -1,25 +1,28 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: auth-db
+  name: comments-db
   labels:
-    app: auth-db
+    app: comments-db
 spec:
-  serviceName: "auth-db-svc"
+  serviceName: "comments-db-svc"
   replicas: 1
   selector:
     matchLabels:
-      app: auth-db
+      app: comments-db
   template:
     metadata:
       labels:
-        app: auth-db
+        app: comments-db
     spec:
       containers:
-        - name: auth-db
-          image: auth-db
+        - name: comments-db
+          image: comments-db
           ports:
             - containerPort: 6379
+          envFrom:
+            - secretRef:
+                name: comments-secrets
           volumeMounts:
             - name: data
               mountPath: /data

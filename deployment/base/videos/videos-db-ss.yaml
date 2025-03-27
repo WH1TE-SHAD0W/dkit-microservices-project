@@ -1,32 +1,31 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: comments-db
+  name: videos-db
   labels:
-    app: comments-db
+    app: videos-db
 spec:
-  serviceName: "comments-db-svc"
+  serviceName: "videos-db-svc"
   replicas: 1
   selector:
     matchLabels:
-      app: comments-db
+      app: videos-db
   template:
     metadata:
       labels:
-        app: comments-db
+        app: videos-db
     spec:
       containers:
-        - name: comments-db
-          image: comments-db
+        - name: videos-db
+          image: videos-db
           ports:
             - containerPort: 6379
+          envFrom:
+            - secretRef:
+                name: videos-secrets
           volumeMounts:
             - name: data
               mountPath: /data
-          envFrom:
-            - secretRef:
-                name: comments-secrets
-
   volumeClaimTemplates:
     - metadata:
         name: data

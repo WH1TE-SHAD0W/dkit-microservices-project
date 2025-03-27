@@ -20,12 +20,12 @@ logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format='%(asctime)s 
 def view(video_id):
     decoded_comments=[]
     try:
-        video_data = requests.get(f'http://videos:5000/get-video/{video_id}').json()
+        video_data = requests.get(f'/get-video/{video_id}').json()
     except requests.exceptions.RequestException:
         logging.error(f"Couldn't get video data for {video_id}")
         return "Video not found", 404
     try:
-        comments = requests.get(f'http://comments:5000/get-comment/{video_id}').json()
+        comments = requests.get(f'/get-comment/{video_id}').json()
         if comments:
             for comment in comments:
                 decoded_comments.append(json.loads(comment))
@@ -50,7 +50,7 @@ def comment(video_id):
     user = request.cookies.get('username')
     comment["user"] = user
     logging.info(f"Comment for {video_id}, {comment}")
-    requests.post(f'http://comments:5000/set-comment/{video_id}', json=comment)
+    requests.post(f'/set-comment/{video_id}', json=comment)
     return make_response(redirect(f'/view/{video_id}'))
 
 if __name__ == '__main__':

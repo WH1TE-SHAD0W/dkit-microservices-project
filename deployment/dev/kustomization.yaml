@@ -4,47 +4,34 @@ kind: Kustomization
 namespace: app-microservices
 
 resources:
-  - namespace.yaml
-  - auth/auth-db-ss.yaml
-  - auth/auth-db-svc.yaml
-  - auth/auth-depl.yaml
-  - auth/auth-svc.yaml
-  - comments/comments-db-ss.yaml
-  - comments/comments-db-svc.yaml
-  - comments/comments-depl.yaml
-  - comments/comments-svc.yaml
-  - videos/videos-db-ss.yaml
-  - videos/videos-db-svc.yaml
-  - videos/videos-depl.yaml
-  - videos/videos-svc.yaml
-  - upload/upload-depl.yaml
-  - upload/upload-svc.yaml
-  - view/view-depl.yaml
-  - view/view-svc.yaml
-  - ingress/app-ingress.yaml
-  - data/data.yaml
+  - ./../base
+#  - namespace.yaml
+#  - ingress
 
 configMapGenerator:
   - name: auth-env-config
-    envs:
-      - auth-config.env
+    literals:
+      - REDIS_HOST=auth-db-svc
+      - REDIS_PORT=6379
   - name: comments-env-config
-    envs:
-      - comments-config.env
+    literals:
+      - REDIS_HOST=comments-db-svc
+      - REDIS_PORT=6379
   - name: videos-env-config
-    envs:
-      - videos-config.env
+    literals:
+      - REDIS_HOST=videos-db-svc
+      - REDIS_PORT=6379
 
 secretGenerator:
   - name: auth-secrets
-    envs:
-      - auth-secrets.env
+    literals:
+      - REDIS_PASS=PyagSKhw3Pdd9LAr2p9P
   - name: comments-secrets
-    envs:
-      - comments-secrets.env
+    literals:
+      - REDIS_PASS=NGm85GpwMxAW7Dgd5kup
   - name: videos-secrets
-    envs:
-      - videos-secrets.env
+    literals:
+      - REDIS_PASS=K53LbReaEPqvB7gHXLkp
 
 images:
   - name: auth-svc
