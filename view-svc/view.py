@@ -2,6 +2,7 @@
 import json
 import logging
 import os
+import sys
 from importlib.resources import files
 from typing import List
 
@@ -13,23 +14,30 @@ from jinja2 import FileSystemLoader, Environment
 app = Flask(__name__, static_url_path='/root/app/data', static_folder='/root/app/data')
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 
+logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format='%(asctime)s - %(levelname)s - %(message)s')
+
 @app.route('/view/<video_id>', methods=['GET'])
 def view(video_id):
+    decoded_comments=[]
     try:
         video_data = requests.get(f'http://videos:5000/get-video/{video_id}').json()
     except requests.exceptions.RequestException:
+        logging.error(f"Couldn't get video data for {video_id}")
         return "Video not found", 404
-    comments = requests.get(f'http://comments:5000/get-comment/{video_id}').json()
-    logging.info(print(comments))
-    logging.info(print(video_id))
-    decoded_comments=[]
-    if comments:
-        for comment in comments:
-            decoded_comments.append(json.loads(comment))
-
-
+    try:
+        comments = requests.get(f'http://comments:5000/get-comment/{video_id}').json()
+        if comments:
+            for comment in comments:
+                decoded_comments.append(json.loads(comment))
+    except:
+        logging.error(f"Couldn't get comments for video {video_id}")
     video_url = url_for('static', filename='videos/' + video_data['username'] + '/' + video_data['video_filename'])
-    output = env.get_template('view.html.j2').render(request=request, video=video_data, video_url=video_url, video_id=video_id, comments=decoded_comments)
+    output = env.get_template('view.html.j2').render(
+        request=request,
+        video=video_data,
+        video_url=video_url,
+        video_id=video_id,
+        comments=decoded_comments)
     return output
 
 @app.route('/view/comment/<video_id>', methods=['POST'])
@@ -41,6 +49,7 @@ def comment(video_id):
     comment["text"] = request.form['comment']
     user = request.cookies.get('username')
     comment["user"] = user
+    logging.info(f"Comment for {video_id}, {comment}")
     requests.post(f'http://comments:5000/set-comment/{video_id}', json=comment)
     return make_response(redirect(f'/view/{video_id}'))
 

@@ -1,9 +1,12 @@
+import logging
 import os
+import sys
 from venv import logger
 
 import redis
 from flask import Flask, request, json
 from jinja2 import FileSystemLoader, Environment
+import time
 
 app = Flask(__name__, static_url_path='/root/app/data', static_folder='/root/app/data')
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
@@ -12,23 +15,41 @@ host = os.getenv('REDIS_HOST', 'comments-db')
 port = os.getenv('REDIS_PORT', 6379)
 password = os.getenv('REDIS_PASS', 'NGm85GpwMxAW7Dgd5kup')
 
+logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format='%(asctime)s - %(levelname)s - %(message)s')
 
-
-redis = redis.Redis(host=host, port=port, password=password)
+def connect_to_redis():
+    try:
+        redis = redis.Redis(host=host, port=port, password=password)
+        return redis
+    except redis.exceptions.ConnectionError as e:
+        logging.error(f"Couldn't connect to redis: {e}")
+        time.wait(5)
+        return None
 
 @app.route('/set-comment/<video_id>', methods=['POST'])
 def set_comment(video_id):
-    comment = request.json
-    redis.rpush(f'comments:{video_id}', json.dumps(comment))
-    return {"status": "ok"}
+    try:
+        logging.info("creating comment from request")
+        comment = request.json
+        logging.info("putting comment in redis")
+        redis.rpush(f'comments:{video_id}', json.dumps(comment))
+        return {"status": "ok"}
+    except Exception as e:
+        logging.error(f"Couldn't set comment: {e}")
 
 @app.route('/get-comment/<video_id>', methods=['GET'])
 def get_comment(video_id):
-    comments = redis.lrange(f'comments:{video_id}', 0, -1)
-    if not comments:
-        return {}
-    decoded_comments = [comment.decode('utf-8') for comment in comments]
-    return json.dumps(decoded_comments)
+    logging.info("getting comment from redis")
+    try:
+        comments = redis.lrange(f'comments:{video_id}', 0, -1)
+        if not comments:
+            logging.info("no comments")
+            return {}
+        decoded_comments = [comment.decode('utf-8') for comment in comments]
+        return json.dumps(decoded_comments)
+    except Exception as e:
+        logging.error(f"Couldn't get comment: {video_id}, error: {e}")
+
 
 @app.route('/get-comments', methods=['GET'])
 def get_comments():

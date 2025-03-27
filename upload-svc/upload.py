@@ -3,6 +3,7 @@ import json
 import logging
 import os
 import random
+import sys
 from datetime import datetime
 from importlib.resources import files
 
@@ -16,50 +17,100 @@ app = Flask(__name__)
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024
 
+logging.basicConfig(stream=sys.stdout, level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+
+
 @app.route('/upload', methods=['GET', 'POST'])
 def upload():
-    username = request.cookies.get('username')
-    if username is None:
-        response = make_response(redirect('/login'))
-        return response
-    if request.method == 'POST':
-        logging.info(request.form)
-        video_file = request.files.get('video')
-        thumbnail_file = request.files.get('thumbnail')
-        upload_data = {
-            "title": request.form['title'],
-            "username": username,
-            "description": request.form['description'],
-            "video_filename": video_file.filename,
-            "thumbnail_filename": thumbnail_file.filename if thumbnail_file else None,
-            "date_uploaded": datetime.now().isoformat()
-        }
-        logging.info(upload_data)
-        video_dir = f"./app/data/videos/{username}"
-        image_dir = f"./app/data/images/{username}"
-        os.makedirs(video_dir, exist_ok=True)
-        os.makedirs(image_dir, exist_ok=True)
+    try:
+        username = request.cookies.get('username')
+        if username is None:
+            logging.info('No username cookie, redirecting to login')
+            return make_response(redirect('/login'))
 
-        video_path = os.path.join(video_dir, video_file.filename)
-        video_file.save(video_path)
-        if thumbnail_file:
-            thumbnail_file.save(os.path.join(image_dir, thumbnail_file.filename))
-        else:
-            thumbnail_path = os.path.join(image_dir, f"{os.path.splitext(video_file.filename)[0]}.png")
-            generate_thumbnail(video_path, thumbnail_path)
-            upload_data["thumbnail_filename"] = os.path.basename(thumbnail_path)
-        requests.post('http://videos:5000/add-video', json=upload_data, timeout=5)
-        logging.info( "Video uploaded")
-        return make_response(redirect('/videos'))
-    logging.info("GET request, loading website")
-    output = env.get_template('upload.html.j2').render(request=request)
-    return output
+        if request.method == 'POST':
+            try:
+                video_file = request.files.get('video')
+                thumbnail_file = request.files.get('thumbnail')
+
+                if not video_file:
+                    logging.error("No video file provided")
+                    return "No video file provided", 400
+
+                upload_data = {
+                    "title": request.form.get('title', ''),
+                    "username": username,
+                    "description": request.form.get('description', ''),
+                    "video_filename": video_file.filename,
+                    "thumbnail_filename": thumbnail_file.filename if thumbnail_file else None,
+                    "date_uploaded": datetime.now().isoformat()
+                }
+
+                video_dir = f"./app/data/videos/{username}"
+                image_dir = f"./app/data/images/{username}"
+
+                try:
+                    os.makedirs(video_dir, exist_ok=True)
+                    os.makedirs(image_dir, exist_ok=True)
+                except OSError as e:
+                    logging.error(f"Failed to create directories: {e}")
+                    return "Failed to create storage directories", 500
+
+                video_path = os.path.join(video_dir, video_file.filename)
+                try:
+                    video_file.save(video_path)
+                except Exception as e:
+                    logging.error(f"Failed to save video file: {e}")
+                    return "Failed to save video file", 500
+
+                if thumbnail_file:
+                    try:
+                        thumbnail_file.save(os.path.join(image_dir, thumbnail_file.filename))
+                    except Exception as e:
+                        logging.error(f"Failed to save thumbnail: {e}")
+                        return "Failed to save thumbnail", 500
+                else:
+                    try:
+                        thumbnail_path = os.path.join(image_dir, f"{os.path.splitext(video_file.filename)[0]}.png")
+                        generate_thumbnail(video_path, thumbnail_path)
+                        upload_data["thumbnail_filename"] = os.path.basename(thumbnail_path)
+                    except Exception as e:
+                        logging.error(f"Failed to generate thumbnail: {e}")
+                        return "Failed to generate thumbnail", 500
+
+                try:
+                    response = requests.post('http://videos:5000/add-video', json=upload_data, timeout=5)
+                    response.raise_for_status()
+                except requests.exceptions.RequestException as e:
+                    logging.error(f"Failed to notify videos service: {e}")
+                    return "Failed to process upload", 500
+
+                logging.info("Video uploaded successfully")
+                return make_response(redirect('/videos'))
+
+            except Exception as e:
+                logging.error(f"Upload error: {e}")
+                return "Upload failed", 500
+
+        logging.info("GET request, loading upload page")
+        output = env.get_template('upload.html.j2').render(request=request)
+        return output
+
+    except Exception as e:
+        logging.error(f"Unexpected error in upload: {e}")
+        return "Internal server error", 500
 
 def generate_thumbnail(video_path, thumbnail_path):
+    logging.info(f"Generating thumbnail for {video_path}")
     with VideoFileClip(video_path) as video:
-        duration = video.duration
-        random_time = random.uniform(0, duration)
-        video.save_frame(video_path, t=random_time)
+        try:
+            duration = video.duration
+            random_time = random.uniform(0, duration)
+            logging.info(f"Random time: {random_time}")
+            video.save_frame(thumbnail_path, t=random_time)
+            logging.info(f"Thumbnail generated")
+        except Exception as e:
+            logging.error(f"Couldnt generate thumbnail: {e}")
 
 
 if __name__ == '__main__':

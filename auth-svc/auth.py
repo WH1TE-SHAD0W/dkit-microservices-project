@@ -1,6 +1,7 @@
 # flask app to display data from media-svc
 import logging
 import os
+import sys
 from uuid import uuid4
 
 import flask
@@ -8,6 +9,7 @@ import redis
 from flask import Flask, render_template, request, redirect, url_for, json, make_response, flash
 from flask_redis import FlaskRedis
 from jinja2 import FileSystemLoader, Environment
+import time
 
 app = Flask(__name__)
 
@@ -17,9 +19,19 @@ host = os.getenv('REDIS_HOST', 'users-db')
 port = os.getenv('REDIS_PORT', 6379)
 password = os.getenv('REDIS_PASS', 'PyagSKhw3Pdd9LAr2p9P')
 
-redis = redis.Redis(host=host, port=port, password=password)
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 app.secret_key = uuid4().hex
+
+logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+
+def connect_to_redis():
+    try:
+        redis = redis.Redis(host=host, port=port, password=password)
+        return redis
+    except redis.exceptions.ConnectionError as e:
+        logging.error(f"Couldn't connect to redis: {e}")
+        time.wait(5)
+        return None
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
@@ -33,24 +45,40 @@ def register():
         Response: Redirects to the videos page if registration is successful,
                   otherwise renders the registration page with an error message.
     """
-    error_message=None
-    if request.method == 'POST':
-        user = {
-            "username": request.form['Username'],
-            "password": request.form['Password']
-        }
-        verification = verify_user_db(user['username'])
-        if verification:
-            error_message = verification
-        else:
-            add_user(user)
-            response = make_response(redirect('/videos'))
-            response.set_cookie('username', user['username'])
-            return response
-    if get_username_cookie() is not None:
-        return make_response(redirect('/videos'))
-    output = env.get_template('register.html.j2').render(request=request, error=error_message)
-    return output
+    logging.info("Registering user...")
+    try:
+        error_message=None
+        if request.method == 'POST':
+            user = {
+                "username": request.form['Username'],
+                "password": request.form['Password']
+            }
+            try:
+                logging.info(f"Verifying user username: {user['username']}")
+                verification = verify_user_db(user['username'])
+                if verification:
+                    error_message = verification
+                else:
+                    try:
+                        add_user(user)
+                    except RedisError as e:
+                        logging.error(f"Error adding user to database {e}")
+                    response = make_response(redirect('/videos'))
+                    logging.info(f"Setting cookie for user {user['username']}")
+                    response.set_cookie('username', user['username'])
+                    return response
+            except RedisError as e:
+                logging.error(f"Error verifying user in database {e}")
+        if get_username_cookie() is not None:
+            logging.info(f"User {get_username_cookie()} registered.")
+            return make_response(redirect('/videos'))
+        logging.info(f"Rendering registration page.")
+        output = env.get_template('register.html.j2').render(request=request, error=error_message)
+        return output
+    except Exception as e:
+        logging.error(f"An error occurred during registration: {e}")
+        return make_response(redirect('/register'))
+
 
 def verify_user_db(username):
     """
@@ -62,10 +90,18 @@ def verify_user_db(username):
     Returns:
         str: Error message if the username exists, otherwise False.
     """
-    if redis.get(username) is not None:
-        error_message = "Username already exists, please try again."
-        return error_message
-    return False
+    try:
+        logging.info(f"Verifying username: {username} from database.")
+        if redis.get(username) is not None:
+            error_message = "Username already exists, please try again."
+            return error_message
+        return False
+    except redis.exceptions.ResponseError as e:
+        logging.error(e)
+        raise RedisError
+    except redis.exceptions.ConnectionError as e:
+        logging.error(e)
+        raise RedisError
 
 
 def add_user(user):
@@ -78,34 +114,57 @@ def add_user(user):
     Returns:
         None
     """
-    user_json = json.dumps(user)
-    redis.set(user['username'], user_json)
+    try:
+        logging.info(f"Adding user: {user['username']} to database.")
+        user_json = json.dumps(user)
+        redis.set(user['username'], user_json)
+    except redis.exceptions.ResponseError as e:
+        logging.error(e)
+        raise RedisError
+    except redis.exceptions.ConnectionError as e:
+        logging.error(e)
+        raise RedisError
+
 
 @app.route('/login', methods=['GET', 'POST'])
-def login():
-    """
-    Handle user login.
-
+def login(): 
+    """ Handle user login.
     GET: Render the login page.
     POST: Verify user credentials and set a cookie if valid.
-
+    
     Returns:
         Response: Redirects to the videos page if login is successful,
                   otherwise renders the login page with an error message.
-    """
-    error_message = None
-    if request.method == 'POST':
-        username = verify_user()
-        if username:
-            response = make_response(redirect('/videos'))
-            response.set_cookie('username', username)
-            return response
-        else:
-            error_message = "Invalid username or password, please try again."
-    if get_username_cookie() is not None:
-        return make_response(redirect('/videos'))
-    output = env.get_template('login.html.j2').render(request=request, error=error_message)
-    return output
+    """  
+    logging.info("Processing login request...")
+    try:
+        error_message = None
+        if request.method == 'POST':
+            try:
+                username = verify_user()
+                if username:
+                    logging.info(f"User {username} logged in successfully")
+                    response = make_response(redirect('/videos'))
+                    response.set_cookie('username', username)
+                    return response
+                else:
+                    error_message = "Invalid username or password, please try again."
+                    logging.warning("Login attempt failed - invalid credentials")
+            except RedisError as e:
+                logging.error(f"Redis error during login verification: {e}")
+                error_message = "An error occurred during login. Please try again."
+    
+        if get_username_cookie() is not None:
+            logging.info(f"User {get_username_cookie()} already logged in")
+            return make_response(redirect('/videos'))
+    
+        logging.info("Rendering login page")
+        output = env.get_template('login.html.j2').render(request=request, error=error_message)
+        return output
+    except Exception as e:
+        logging.error(f"An error occurred during login: {e}")
+        return make_response(redirect('/login'))
+
 
 
 
@@ -117,20 +176,32 @@ def verify_user():
         str: Username if credentials are valid.
         bool: False if credentials are invalid.
     """
-    credentials_input = {
-        "username": request.form['Username'],
-        "password": request.form['Password']
-    }
-    stored_user = redis.get(credentials_input['username'])
-    if stored_user is None:
-        return False
-    else:
-        stored_user = json.loads(stored_user.decode('utf-8'))
-    if stored_user['username'] != credentials_input['username']:
-        return False
-    if stored_user['password'] != credentials_input['password']:
-        return False
-    return credentials_input['username']
+
+    try:
+        credentials_input = {
+            "username": request.form['Username'],
+            "password": request.form['Password']
+        }
+        stored_user = redis.get(credentials_input['username'])
+        if stored_user is None:
+            return False
+        else:
+            stored_user = json.loads(stored_user.decode('utf-8'))
+        if stored_user['username'] != credentials_input['username']:
+            return False
+        if stored_user['password'] != credentials_input['password']:
+            return False
+        return credentials_input['username']
+    except redis.exceptions.ResponseError as e:
+        logging.error(e)
+        raise RedisError
+    except redis.exceptions.ConnectionError as e:
+        logging.error(e)
+        raise RedisError
+    except json.decoder.JSONDecodeError as e:
+        logging.error(e)
+    except Exception as e:
+        logging.error(e)
 
 
 def get_username_cookie():
@@ -209,23 +280,60 @@ def password_confirmed():
 
 @app.route('/settings/<username>', methods=['GET', 'POST'])
 def settings(username):
-    error_message = None
-    success = None
-    if request.method == 'POST':
-        if not password_confirmed():
-            error_message = "New password and confirmation do not match, please try again."
-        if not verify_password():
-            error_message = "Incorrect password, please try again."
+    """ Handle user settings updates.</username>
+    GET: Render the settings page.
+    POST: Update user password if verification passes.
+
+    Args:
+        username (str): The username of the settings to display/modify.
+
+    Returns:
+        Response: Renders the settings page if authorized,
+                 otherwise redirects to the user's videos page.
+    """
+    logging.info(f"Processing settings request for user: {username}")
+    try:
+        error_message = None
+        success = None
+        if request.method == 'POST':
+            try:
+                if not password_confirmed():
+                    error_message = "New password and confirmation do not match, please try again."
+                    logging.warning(f"Password change failed - confirmation mismatch for user: {username}")
+                elif not verify_password():
+                    error_message = "Incorrect password, please try again."
+                    logging.warning(f"Password change failed - incorrect current password for user: {username}")
+                else:
+                    change_password()
+                    success = 'Password changed successfully'
+                    logging.info(f"Password successfully changed for user: {username}")
+            except RedisError as e:
+                logging.error(f"Redis error during password change: {e}")
+                error_message = "An error occurred while changing password. Please try again."
+
+        username_cookie = request.cookies.get('username')
+        if username_cookie and username == username_cookie:
+            try:
+                user_data = user(username)
+                output = env.get_template('settings.html.j2').render(
+                    user=user_data,
+                    error=error_message,
+                    success=success,
+                    request=request
+                )
+                return output
+            except Exception as e:
+                logging.error(f"Error rendering settings page: {e}")
+                return make_response(redirect(f'/videos/{username}'))
         else:
-            change_password()
-            success = 'Password changed successfully'
-    username_cookie = request.cookies.get('username')
-    if username_cookie and username == username_cookie:
-        user_data = user(username)
-        output = env.get_template('settings.html.j2').render(user=user_data, error=error_message, success=success, request=request)
-        return output
-    else:
+            logging.warning(f"Unauthorized settings access attempt for user: {username}")
+            return make_response(redirect(f'/videos/{username}'))
+    except Exception as e:
+        logging.error(f"An error occurred in settings: {e}")
         return make_response(redirect(f'/videos/{username}'))
+
+class RedisError(Exception):
+    logging.error('Redis error occurred')
 
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)

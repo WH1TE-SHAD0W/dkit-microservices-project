@@ -1,5 +1,8 @@
 import json
+import logging
 import os
+import sys
+from datetime import time
 
 import redis
 import uuid
@@ -15,6 +18,16 @@ password = os.getenv('REDIS_PASS', 'K53LbReaEPqvB7gHXLkp')
 
 r = redis.Redis(host=host, port=port, password=password)
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
+
+logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format='%(asctime)s - %(levelname)s - %(message)s')
+
+def connect_to_redis():
+    try:
+        redis = redis.Redis(host=host, port=port, password=password)
+        return redis
+    except redis.exceptions.ConnectionError as e:
+        logging.error(f"Couldn't connect to redis: {e}")
+        return None
 
 @app.route('/')
 def index():
@@ -37,22 +50,29 @@ def process_videos(media):
         list: A sorted list of processed video metadata.
     """
     images = {}
+    logging.info("Parsing video metadata...")
     for uid, video in media.items():
         if video != {}:
             if video['thumbnail_filename'] is None:
+                logging.info(f"Video {uid} has no thumbnail, using default image")
                 image_url = f'/root/app/data/images/ImageNotFound.png'
             else:
                 image_url = f'{app.static_folder}/images/{video["username"]}/{video["thumbnail_filename"]}'
-            images[uid] = {
-                'uid': uid,
-                'title': video['title'],
-                'url': image_url,
-                'author': video['username'],
-                'date_uploaded': video['date_uploaded'],
-            }
+            try:
+                images[uid] = {
+                    'uid': uid,
+                    'title': video['title'],
+                    'url': image_url,
+                    'author': video['username'],
+                    'date_uploaded': video['date_uploaded'],
+                }
+            except Exception as e:
+                logging.error(f"Video metadata error: {e}")
     if images:
         sorted_images = sorted(images.values(), key=lambda item: item['date_uploaded'], reverse=True)
+        logging.info(f"Found {len(sorted_images)} images")
         return sorted_images
+    logging.info("No images found")
     return []
 
 @app.route('/videos')
@@ -66,10 +86,13 @@ def show_videos(media=None):
         Response: The rendered videos page with a list of videos.
     """
     # return query
+    logging.info("Retrieving videos...")
     cookie_username = request.cookies.get('username')
     auth = 'Guest' if cookie_username is None else cookie_username
     if media is None:
+        logging.info("Retrieving all videos from the database")
         media = get_videos()
+    logging.info(f"Found {len(media)} videos, passing into metadata parser")
     sorted_images = process_videos(media)
     output = env.get_template('videos.html.j2').render(images=sorted_images, auth=auth, request=request)
     return output
@@ -87,8 +110,10 @@ def channel(username):
     Returns:
         Response: The rendered channel page with a list of the user's videos.
     """
+    logging.info(f"Retrieving videos for {username}")
     cookie_username = request.cookies.get('username')
     auth = 'Guest' if cookie_username is None else cookie_username
+    logging.info(f"Retrieving videos for {username} from the database")
     channel_videos = user_videos(username)
     sorted_images = process_videos(channel_videos)
     output = env.get_template('channel.html.j2').render(videos=sorted_images, username=username, auth=auth, request=request)
@@ -102,9 +127,13 @@ def get_videos()->dict:
     Returns:
         dict: A dictionary of all videos with their metadata.
     """
-    data = r.hgetall('media')
-    decoded_data = {key.decode('utf-8'): json.loads(value) for key, value in data.items()}
-    return decoded_data
+    try:
+        data = r.hgetall('media')
+        decoded_data = {key.decode('utf-8'): json.loads(value) for key, value in data.items()}
+        return decoded_data
+    except Exception as e:
+        logging.error(f"Couldn't get videos, error: {e}")
+
 
 @app.route('/get-video/<video_id>', methods=['GET'])
 def get_video(video_id)->dict:
@@ -132,9 +161,13 @@ def add_video():
     Returns:
         dict: A status message indicating the result of the operation.
     """
-    video=request.json
-    r.hset('media', uuid.uuid4().__str__(), json.dumps(video))
-    return {"status": "ok"}
+    try:
+        video=request.json
+        r.hset('media', uuid.uuid4().__str__(), json.dumps(video))
+        return {"status": "ok"}
+    except Exception as e:
+        logging.error(f"Couldn't add video, error: {e}")
+
 
 @app.route('/get-videos/<username>', methods=['GET'])
 def user_videos(username):
@@ -162,8 +195,13 @@ def delete_video(video_id):
     Returns:
         dict: A status message indicating the result of the operation.
     """
-    r.hdel('media', video_id)
-    return redirect(url_for('show_videos'))
+    try:
+        logging.info(f"Deleting video {video_id}")
+        r.hdel('media', video_id)
+        return redirect(url_for('show_videos'))
+    except Exception as e:
+        logging.error(f"Couldn't delete video, error: {e}")
+
 
 @app.route('/search', methods=['GET'])
 def search():
@@ -175,14 +213,11 @@ def search():
     Returns:
         Response: A redirect response to the search results page.
     """
+    logging.info("Searching for videos...")
     query = request.args.get('query', '')
     all_videos = get_videos()
     matching_videos = {key: value for key, value in all_videos.items() if query.lower() in value.get('title', '').lower()}
     return show_videos(matching_videos)
-
-# @app.route('/root/app/data/<path:filename>')
-# def serve_file(path, filename):
-#     return send_from_directory('root/app/data/', path, filename)
 
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=5000)
