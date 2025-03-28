@@ -4,10 +4,10 @@ kind: Kustomization
 namespace: app-microservices
 
 resources:
-  - ./../base
   - ingress/nginx-config.yaml
   - ingress/nginx-depl.yaml
   - ingress/nginx-svc.yaml
+  - ./../base
 
 configMapGenerator:
   - name: auth-env-config
@@ -66,5 +66,8 @@ images:
   - name: videos-db
     newName: culak/videos-db
     newTag: prod-v1.1
+  - name: gateway-aks
+    newName: nginx
+    newTag: alpine3.18
 
 
