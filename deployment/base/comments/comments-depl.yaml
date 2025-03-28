@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: comments-depl
-          image: culak/comments-svc:v1.0
+          image: comments-svc
           imagePullPolicy: Always
           envFrom:
             - configMapRef:

@@ -17,6 +17,8 @@ app = Flask(__name__)
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024
 
+videos_host = os.getenv('VIDEOS_HOST', 'videos')
+
 logging.basicConfig(stream=sys.stdout, level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 
@@ -46,8 +48,8 @@ def upload():
                     "date_uploaded": datetime.now().isoformat()
                 }
 
-                video_dir = f"./app/data/videos/{username}"
-                image_dir = f"./app/data/images/{username}"
+                video_dir = f"/root/app/data/videos/{username}"
+                image_dir = f"/root/app/data/images/{username}"
 
                 try:
                     os.makedirs(video_dir, exist_ok=True)
@@ -79,7 +81,7 @@ def upload():
                         return "Failed to generate thumbnail", 500
 
                 try:
-                    response = requests.post('/add-video', json=upload_data, timeout=5)
+                    response = requests.post(f'http://{videos_host}:5000/add-video', json=upload_data, timeout=5)
                     response.raise_for_status()
                 except requests.exceptions.RequestException as e:
                     logging.error(f"Failed to notify videos service: {e}")

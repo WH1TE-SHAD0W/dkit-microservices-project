@@ -22,9 +22,12 @@ spec:
           ports:
             - containerPort: 5000
               protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: upload-env-config
           volumeMounts:
             - name: shared-data
-              mountPath: /data
+              mountPath: /root/app/data
       volumes:
         - name: shared-data
           persistentVolumeClaim:

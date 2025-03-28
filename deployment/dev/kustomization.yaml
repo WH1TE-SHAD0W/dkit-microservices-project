@@ -5,8 +5,7 @@ namespace: app-microservices
 
 resources:
   - ./../base
-#  - namespace.yaml
-#  - ingress
+  - ingress/app-ingress.yaml
 
 configMapGenerator:
   - name: auth-env-config
@@ -21,6 +20,13 @@ configMapGenerator:
     literals:
       - REDIS_HOST=videos-db-svc
       - REDIS_PORT=6379
+  - name: upload-env-config
+    literals:
+      - VIDEOS_HOST=videos-svc
+  - name: view-env-config
+    literals:
+      - VIDEOS_HOST=videos-svc
+      - COMMENTS_HOST=comments-svc
 
 secretGenerator:
   - name: auth-secrets
@@ -36,26 +42,26 @@ secretGenerator:
 images:
   - name: auth-svc
     newName: culak/auth-svc
-    newTag: v1.0
+    newTag: prod-v1.1
   - name: comments-svc
     newName: culak/comments-svc
-    newTag: v1.0
+    newTag: prod-v1.1
   - name: videos-svc
     newName: culak/videos-svc
-    newTag: v1.0
+    newTag: prod-v1.1
   - name: upload-svc
     newName: culak/upload-svc
-    newTag: v1.0
+    newTag: prod-v1.1
   - name: view-svc
     newName: culak/view-svc
-    newTag: v1.0
+    newTag: prod-v1.1
   - name: auth-db
     newName: culak/auth-db
-    newTag: v1.0
+    newTag: prod-v1.1
   - name: comments-db
     newName: culak/comments-db
-    newTag: v1.0
+    newTag: prod-v1.1
   - name: videos-db
     newName: culak/videos-db
-    newTag: v1.0
+    newTag: prod-v1.1
 

@@ -18,13 +18,22 @@ password = os.getenv('REDIS_PASS', 'NGm85GpwMxAW7Dgd5kup')
 logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format='%(asctime)s - %(levelname)s - %(message)s')
 
 def connect_to_redis():
-    try:
-        redis = redis.Redis(host=host, port=port, password=password)
-        return redis
-    except redis.exceptions.ConnectionError as e:
-        logging.error(f"Couldn't connect to redis: {e}")
-        time.wait(5)
-        return None
+    while True:
+        try:
+            redis_client = redis.Redis(host=host, port=port, password=password)
+            redis_client.ping()  # Test the connection
+            logging.info("Successfully connected to Redis")
+            return redis_client
+        except redis.exceptions.ConnectionError as e:
+            logging.error(f"Couldn't connect to redis: {e}")
+            time.sleep(5)  # Wait 5 seconds before retrying
+            continue
+        except Exception as e:
+            logging.error(f"Unexpected error connecting to Redis: {e}")
+            time.sleep(5)  # Wait 5 seconds before retrying
+            continue
+
+redis = connect_to_redis()
 
 @app.route('/set-comment/<video_id>', methods=['POST'])
 def set_comment(video_id):

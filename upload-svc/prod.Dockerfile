@@ -1,6 +1,9 @@
 # Use an official Python runtime as a parent image
 FROM python:3.9-alpine3.19
 
+# Install ffmpeg and other dependencies
+RUN apk add --no-cache ffmpeg libmagic
+
 # Set the working directory in the container
 WORKDIR /root/app
 

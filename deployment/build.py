@@ -21,37 +21,33 @@ def get_build_info(custom_env):
         logging.error(f"Failed to get build info: {e}")
         sys.exit(1)
 
-def build_and_push_image(repo, name, dockerfile, context, env, commit, timestamp):
+def build_and_push_image(repo, name, dockerfile, context, env, git_tag):
+    # Build the image tag in the format: <env>-<git_tag>
+    version_tag = f"{env}-{git_tag}"
     image = f"{repo}/{name}"
-    version = f"{env}-{commit}"
-    tags = [version, "latest", timestamp]
+    full_tag = f"{image}:{version_tag}"
 
-    # Build image with all tags
-    build_cmd = ["docker", "build", "-f", dockerfile]
-    for tag in tags:
-        build_cmd.extend(["-t", f"{image}:{tag}"])
-    build_cmd.append(context)
-
-    logging.info(f"Building {name} with tags: {tags}")
+    # Build image with the specified tag
+    build_cmd = ["docker", "build", "-f", dockerfile, "-t", full_tag, context]
+    logging.info(f"Building {name} with tag: {version_tag}")
     subprocess.run(build_cmd, check=True)
 
-    # Push each tag
-    for tag in tags:
-        push_cmd = ["docker", "push", f"{image}:{tag}"]
-        logging.info(f"Pushing {name}:{tag}")
-        subprocess.run(push_cmd, check=True)
+    # Push the image identified by the built tag
+    push_cmd = ["docker", "push", full_tag]
+    logging.info(f"Pushing {name} with tag: {version_tag}")
+    subprocess.run(push_cmd, check=True)
 
 def main():
     parser = argparse.ArgumentParser(description="Build and push Docker images for production.")
     parser.add_argument("--env", help="Specify the environment", default=None)
     parser.add_argument("--repo", help="Specify the repository", default="culak")
+    parser.add_argument("--tag", help="Specify the git tag (e.g., v1.1)", required=True)
     args = parser.parse_args()
 
     project_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
     os.chdir(project_root)
 
-    env, commit = get_build_info(args.env)
-    timestamp = datetime.now().strftime("%Y%m%d")
+    env, _ = get_build_info(args.env)
 
     if env != "prod":
         logging.warning(f"Not a production environment: {env}")
@@ -76,7 +72,7 @@ def main():
     failed_images = []
     for name, dockerfile, context in images:
         try:
-            build_and_push_image(args.repo, name, dockerfile, context, env, commit, timestamp)
+            build_and_push_image(args.repo, name, dockerfile, context, env, args.tag)
         except subprocess.CalledProcessError as e:
             logging.error(f"Failed to build/push {name}: {e}")
             failed_images.append(name)

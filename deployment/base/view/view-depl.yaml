@@ -17,14 +17,17 @@ spec:
     spec:
       containers:
         - name: view-depl
-          image: culak/view-svc:v1.0
-          imagePullPolicy: IfNotPresent
+          image: view-svc
+          imagePullPolicy: Always
           ports:
             - containerPort: 5000
               protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: view-env-config
           volumeMounts:
             - name: shared-data
-              mountPath: /data
+              mountPath: /root/app/data
       volumes:
         - name: shared-data
           persistentVolumeClaim:

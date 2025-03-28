@@ -7,7 +7,7 @@ spec:
     app: comments-depl
   ports:
     - protocol: TCP
-      port: 6379
-      targetPort: 6379
+      port: 5000
+      targetPort: 5000
   type: ClusterIP
   

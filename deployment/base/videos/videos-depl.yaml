@@ -29,7 +29,7 @@ spec:
               protocol: TCP
           volumeMounts:
             - name: shared-data
-              mountPath: /data
+              mountPath: /root/app/data
       volumes:
         - name: shared-data
           persistentVolumeClaim:
