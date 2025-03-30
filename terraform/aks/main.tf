@@ -43,6 +43,8 @@ resource "azurerm_kubernetes_cluster" "k8s" {
   }
 }
 
+
+# Modify the kustomization_build data source
 data "kustomization_build" "manifests" {
   path = "${path.module}/../deployment/prod"
 }
@@ -50,6 +52,7 @@ data "kustomization_build" "manifests" {
 resource "kustomization_resource" "p0" {
   for_each = data.kustomization_build.manifests.ids_prio[0]
   manifest = data.kustomization_build.manifests.manifests[each.value]
+  # depends_on = [null_resource.kustomization_patch]
 }
 
 resource "kustomization_resource" "p1" {

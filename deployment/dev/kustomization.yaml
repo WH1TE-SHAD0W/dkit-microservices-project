@@ -6,6 +6,7 @@ namespace: app-microservices
 resources:
   - ./../base
   - ingress/app-ingress.yaml
+  - data.yaml
 
 configMapGenerator:
   - name: auth-env-config

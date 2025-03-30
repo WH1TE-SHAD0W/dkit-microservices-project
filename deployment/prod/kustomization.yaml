@@ -7,6 +7,7 @@ resources:
   - ingress/nginx-config.yaml
   - ingress/nginx-depl.yaml
   - ingress/nginx-svc.yaml
+  - data.yaml
   - ./../base
 
 configMapGenerator:
@@ -40,6 +41,11 @@ secretGenerator:
   - name: videos-secrets
     literals:
       - REDIS_PASS=K53LbReaEPqvB7gHXLkp
+  - name: azure-storage-secret
+    literals:
+      - azurestorageaccountname=appstorageaccountmetube
+      # this has to be replaced each time a new storage is created
+      - azurestorageaccountkey=n1gzdEohzvgLhzg6/V07Jw4kKNXeZ1A5+hD2lds873KlsiZwNTMp/khrAq1UMlwxIfOnHjLMmHIH+AStj9qKUg==
 
 images:
   - name: auth-svc

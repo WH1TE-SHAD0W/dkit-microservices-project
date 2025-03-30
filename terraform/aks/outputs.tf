@@ -30,3 +30,8 @@ output "cluster_username" {
   value     = azurerm_kubernetes_cluster.k8s.kube_config[0].username
   sensitive = true
 }
+
+output "storage_account_key" {
+  value     = azurerm_storage_account.storage.primary_access_key
+  sensitive = true
+}

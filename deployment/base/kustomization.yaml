@@ -19,4 +19,3 @@ resources:
   - upload/upload-svc.yaml
   - view/view-depl.yaml
   - view/view-svc.yaml
-  - data/data.yaml

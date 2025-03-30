@@ -1,26 +1,45 @@
-# Use an official Python runtime as a parent image
-FROM python:3.9-alpine3.19
+# Build stage
+FROM python:3.12-alpine as build
 
-# Set the working directory in the container
-WORKDIR /root/app
+# Install build dependencies
+RUN apk add --no-cache \
+    build-base \
+    gcc \
+    python3-dev
 
-# Copy the current directory contents into the container at /root/app
-COPY ./auth-svc /root/app
+# Install dependencies
+COPY ./comments-svc/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Ensure the resources directory exists and copy the specific file
-COPY /resources /root/app/resources/
-
-# Install any needed packages specified in requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt && \
-    addgroup -S dockeruser && \
-    adduser -S dockeruser -G dockeruser && \
-    chown -R dockeruser:dockeruser /root/app
-
-# Make port 5000 available to the world outside this containerw
+# Development stage
+FROM build as dev
+WORKDIR /usr/app
+COPY --from=build /usr/app/venv ./venv
+COPY ./comments-svc .
+ENV PATH="/usr/app/venv/bin:$PATH"
+ENV FLASK_APP=comments.py
+ENV FLASK_ENV=development
 EXPOSE 5000
-
-# Define environment variable
-ENV FLASK_APP=auth.py
-
-# Run app.py when the container launches
 CMD ["flask", "run", "--host=0.0.0.0", "--port=5000"]
+
+# Production stage
+FROM python:3.10-alpine as prod
+RUN addgroup -S appuser && \
+    adduser -S appuser -G appuser
+
+WORKDIR /usr/app
+COPY --from=build /usr/app/venv ./venv
+COPY ./comments-svc .
+COPY ./resources ./resources
+
+RUN chown -R appuser:appuser /usr/app
+USER appuser
+
+ENV PATH="/usr/app/venv/bin:$PATH"
+ENV FLASK_APP=comments.py
+ENV FLASK_ENV=production
+EXPOSE 5000
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "comments:app"]
+
+# Final stage selection
+FROM ${BUILD_ENV:-prod} AS final
