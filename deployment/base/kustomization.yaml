@@ -26,14 +26,5 @@ resources:
   - logging/fluent-bit-ds.yaml
   - logging/elastic.yaml
   - logging/kibana.yaml
-#  - monitoring
-#
-#helmCharts:
-#  - name: prometheus
-#    version: "27.44.0"
-#    repo: https://prometheus-community.github.io/helm-charts
-#    namespace: monitoring
-#  - name: grafana
-#    version: "10.1.4"
-#    repo: https://grafana.github.io/helm-charts
-#    namespace: monitoring
+
+namespace: app-microservices
