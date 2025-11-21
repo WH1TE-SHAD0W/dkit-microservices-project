@@ -87,6 +87,24 @@ def process_videos(media):
     logging.info("No images found")
     return []
 
+
+@app.route('/healthz')
+def healthz():
+    return "ok"
+
+@app.route('/ready')
+def ready():
+    if redis is None:
+        logging.error("db not ready, videos svc not ready")
+        return "db not ready"
+    logging.info("db ready, videos svc ready")
+    video_dir = f"/root/app/data/videos/"
+    if not os.access(video_dir, os.W_OK):
+        logging.error(f"Directory not writable: {video_dir}")
+        return "Storage directory not accessible", 500
+    redis.ping()
+    return "ok"
+
 @app.route('/videos')
 def show_videos(media=None):
     """
