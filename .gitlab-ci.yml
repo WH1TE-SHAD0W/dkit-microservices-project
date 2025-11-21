@@ -22,8 +22,8 @@ stages:
 build:
   stage: build
   environment: production
+
   script:
-    - apt-get update
     - docker info
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin
     - echo "Running build script tag $CI_ENVIRONMENT_NAME tag $CI_COMMIT_TAG repo $CI_REGISTRY_USER"
