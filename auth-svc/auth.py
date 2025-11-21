@@ -43,6 +43,19 @@ def connect_to_redis():
 redis = connect_to_redis()
 
 
+@app.route('/healthz')
+def healthz():
+    return "ok"
+
+@app.route('/ready')
+def ready():
+    if redis is None:
+        logging.error("db not ready, view svc not ready")
+        return "db not ready"
+    redis.ping()
+    logging.info("db ready")
+    return "ok"
+
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     """
