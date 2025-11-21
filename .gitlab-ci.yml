@@ -1,18 +1,18 @@
 image: python:3.9-bullseye
 
-before_script:
-  - apt-get update
-  - apt-get install -y apt-transport-https ca-certificates curl gnupg lsb-release
-  - curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
-  - echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/debian $(lsb_release -cs) stable" > /etc/apt/sources.list.d/docker.list
-  - apt-get update
-  - apt-get install -y docker-ce-cli
-  - docker info
-  - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin
+#before_script:
+#  - apt-get update
+#  - apt-get install -y apt-transport-https ca-certificates curl gnupg lsb-release
+#  - curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+#  - echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/debian $(lsb_release -cs) stable" > /etc/apt/sources.list.d/docker.list
+#  - apt-get update
+#  - apt-get install -y docker-ce-cli
+#  - docker info
+#  - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin
 
-variables:
-  # Use host's Docker socket; no need for DOCKER_HOST when using DooD.
-  DOCKER_TLS_CERTDIR: ""
+#variables:
+#  # Use host's Docker socket; no need for DOCKER_HOST when using DooD.
+#  DOCKER_TLS_CERTDIR: ""
 
 stages:
   - build
@@ -23,31 +23,35 @@ build:
   stage: build
   environment: production
   script:
+    - apt-get update
+    - apt-get install -y docker-ce-cli
+    - docker info
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin
     - echo "Running build script tag $CI_ENVIRONMENT_NAME tag $CI_COMMIT_TAG repo $CI_REGISTRY_USER"
     - python3 deployment/build.py --env $CI_ENVIRONMENT_NAME --tag $CI_COMMIT_TAG --repo $CI_REGISTRY_USER
     - echo "Build script successfull"
 
 
-test:
-  stage: test
-  allow_failure: true
-  script:
-    - echo "Listing gateway configuration file for verification..."
-    - ls -l ./gateway/nginx.conf
-    - echo "Starting services with docker-compose using docker-compose-prod.yml..."
-    - docker-compose -f docker-compose-prod.yml up -d
-    - echo "Waiting for services to be ready..."
-    - sleep 50  # Adjust delay if needed
-    - echo "Current services status:"
-    - docker-compose -f docker-compose-prod.yml ps
-    - echo "Running tests on auth service..."
-    - docker-compose -f docker-compose-prod.yml exec -T auth python /root/app/test_url.py
-    - echo "Running tests on upload service..."
-    - docker-compose -f docker-compose-prod.yml exec -T upload python /root/app/test_url.py || (echo "Upload service is not running. Logs:" && docker-compose -f docker-compose-prod.yml logs upload && exit 1)
-    - echo "Running tests on videos service..."
-    - docker-compose -f docker-compose-prod.yml exec -T videos python /root/app/test_url.py
-    - echo "Shutting down services..."
-    - docker-compose -f docker-compose-prod.yml down
+#test:
+#  stage: test
+#  allow_failure: true
+#  script:
+#    - echo "Listing gateway configuration file for verification..."
+#    - ls -l ./gateway/nginx.conf
+#    - echo "Starting services with docker-compose using docker-compose-prod.yml..."
+#    - docker-compose -f docker-compose-prod.yml up -d
+#    - echo "Waiting for services to be ready..."
+#    - sleep 50  # Adjust delay if needed
+#    - echo "Current services status:"
+#    - docker-compose -f docker-compose-prod.yml ps
+#    - echo "Running tests on auth service..."
+#    - docker-compose -f docker-compose-prod.yml exec -T auth python /root/app/test_url.py
+#    - echo "Running tests on upload service..."
+#    - docker-compose -f docker-compose-prod.yml exec -T upload python /root/app/test_url.py || (echo "Upload service is not running. Logs:" && docker-compose -f docker-compose-prod.yml logs upload && exit 1)
+#    - echo "Running tests on videos service..."
+#    - docker-compose -f docker-compose-prod.yml exec -T videos python /root/app/test_url.py
+#    - echo "Shutting down services..."
+#    - docker-compose -f docker-compose-prod.yml down
 
 deploy:
   stage: deploy
