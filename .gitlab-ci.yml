@@ -21,7 +21,7 @@ stages:
 
 build:
   stage: build
-  environment: production
+  environment: prod
   script:
     - whoami
     - sudo su
