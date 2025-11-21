@@ -59,6 +59,18 @@ def get_comment(video_id):
     except Exception as e:
         logging.error(f"Couldn't get comment: {video_id}, error: {e}")
 
+@app.route('/healthz')
+def healthz():
+    return "ok"
+
+@app.route('/ready')
+def ready():
+    if redis is None:
+        logging.error("db not ready, comments svc not ready")
+        return "db not ready"
+    logging.info("db ready, comments svc ready")
+    redis.ping()
+    return "ok"
 
 @app.route('/get-comments', methods=['GET'])
 def get_comments():
