@@ -1,4 +1,4 @@
-image: python:3.9-bullseye
+#image: python:3.9-bullseye
 
 #before_script:
 #  - apt-get update
@@ -24,10 +24,9 @@ build:
   environment: production
   script:
     - docker info
-    - sudo su
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin
     - echo "Running build script tag $CI_ENVIRONMENT_NAME tag $CI_COMMIT_TAG repo $CI_REGISTRY_USER"
-    - python3 deployment/build.py --env $CI_ENVIRONMENT_NAME --tag $CI_COMMIT_TAG --repo $CI_REGISTRY_USER
+    - python3 deployment/build.py --env "$CI_ENVIRONMENT_NAME" --tag "$CI_COMMIT_TAG" --repo "$CI_REGISTRY_USER"
     - echo "Build script successfull"
 
 
