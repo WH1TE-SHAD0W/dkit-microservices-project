@@ -22,6 +22,18 @@ videos_host = os.getenv('VIDEOS_HOST', 'videos')
 logging.basicConfig(stream=sys.stdout, level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 
+@app.route('/healthz')
+def healthz():
+    return "ok"
+
+@app.route('/ready')
+def ready():
+    video_dir = f"/root/app/data/videos/"
+    if not os.access(video_dir, os.W_OK):
+        logging.error(f"Directory not writable: {video_dir}")
+        return "Storage directory not accessible", 500
+    return "ok"
+
 @app.route('/upload', methods=['GET', 'POST'])
 def upload():
     try:
