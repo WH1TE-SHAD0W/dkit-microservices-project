@@ -32,6 +32,11 @@ def ready():
     if not os.access(video_dir, os.W_OK):
         logging.error(f"Directory not writable: {video_dir}")
         return "Storage directory not accessible", 500
+    try:
+        requests.get(f'http://{videos_host}:5000/healthz')
+    except requests.exceptions.RequestException:
+        logging.error(f"Couldn't connect to videos svc at {videos_host}:5000")
+        return "Videos svc not ready", 500
     return "ok"
 
 @app.route('/upload', methods=['GET', 'POST'])
