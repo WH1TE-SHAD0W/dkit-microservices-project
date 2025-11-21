@@ -23,6 +23,7 @@ build:
   stage: build
   environment: production
   script:
+    - whoami
     - sudo su
     - docker info
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin
