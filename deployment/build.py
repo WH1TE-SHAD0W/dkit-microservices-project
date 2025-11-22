@@ -61,9 +61,16 @@ def main():
         ("comments-db", "comments-db", "comments-redis.dockerfile"),
         ("videos-db", "videos-db", "videos-redis.dockerfile")
     ]
+    svc_dockerfile_name = "prod.Dockerfile" if args.env == "prod" else "dev.Dockerfile"
 
-    images = [(service, f"{service}/Dockerfile", ".") for service in services]
-    images.extend((image_tag, f"{folder}/{dockerfile}", f"./{folder}") for image_tag, folder, dockerfile in dbs)
+    images = [
+        (service, f"{service}/{svc_dockerfile_name}", f"./{service}")
+        for service in services
+    ]
+    images.extend(
+        (image_tag, f"{folder}/{dockerfile}", f"./{folder}")
+        for image_tag, folder, dockerfile in dbs
+    )
 
     failed_images = []
     for name, dockerfile, context in images:
