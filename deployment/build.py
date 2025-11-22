@@ -64,7 +64,7 @@ def main():
     svc_dockerfile_name = "prod.Dockerfile" if args.env == "prod" else "dev.Dockerfile"
 
     images = [
-        (service, f"{service}/{svc_dockerfile_name}", f"./{service}")
+        (service, f"{service}/{svc_dockerfile_name}", ".")
         for service in services
     ]
     images.extend(
