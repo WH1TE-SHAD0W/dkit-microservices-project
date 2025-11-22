@@ -7,14 +7,13 @@ RUN apk add --no-cache \
     gcc \
     python3-dev
 
+# Install dependencies
+COPY ./auth-svc/requirements.txt .
+
 RUN python -m venv /usr/app/venv \
  && . /usr/app/venv/bin/activate \
  && pip install --upgrade pip \
- && pip install --no-cache-dir -r requirements.txt \
-
-# Install dependencies
-COPY ./auth-svc/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+ && pip install --no-cache-dir -r requirements.txt
 
 # Development stage
 FROM build as dev
