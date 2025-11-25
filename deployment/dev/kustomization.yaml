@@ -9,33 +9,43 @@ resources:
 
 configMapGenerator:
   - name: auth-env-config
+    namespace: app-microservices
     literals:
       - REDIS_HOST=auth-db-svc
       - REDIS_PORT=6379
   - name: comments-env-config
+    namespace: app-microservices
     literals:
       - REDIS_HOST=comments-db-svc
       - REDIS_PORT=6379
   - name: videos-env-config
+    namespace: app-microservices
     literals:
       - REDIS_HOST=videos-db-svc
       - REDIS_PORT=6379
   - name: upload-env-config
+    namespace: app-microservices
     literals:
       - VIDEOS_HOST=videos-svc
   - name: view-env-config
+    namespace: app-microservices
     literals:
       - VIDEOS_HOST=videos-svc
       - COMMENTS_HOST=comments-svc
+generatorOptions:
+  disableNameSuffixHash: true
 
 secretGenerator:
   - name: auth-secrets
+    namespace: app-microservices
     literals:
       - REDIS_PASS=PyagSKhw3Pdd9LAr2p9P
   - name: comments-secrets
+    namespace: app-microservices
     literals:
       - REDIS_PASS=NGm85GpwMxAW7Dgd5kup
   - name: videos-secrets
+    namespace: app-microservices
     literals:
       - REDIS_PASS=K53LbReaEPqvB7gHXLkp
 
