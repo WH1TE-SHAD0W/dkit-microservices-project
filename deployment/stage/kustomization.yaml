@@ -1,0 +1,79 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ./../base
+  - ./../monitoring
+  - ingress/app-ingress.yaml
+  - autoscaler
+  - metrics-server
+  - data.yaml
+
+configMapGenerator:
+  - name: auth-env-config
+    namespace: app-microservices
+    literals:
+      - REDIS_HOST=auth-db-svc
+      - REDIS_PORT=6379
+  - name: comments-env-config
+    namespace: app-microservices
+    literals:
+      - REDIS_HOST=comments-db-svc
+      - REDIS_PORT=6379
+  - name: videos-env-config
+    namespace: app-microservices
+    literals:
+      - REDIS_HOST=videos-db-svc
+      - REDIS_PORT=6379
+  - name: upload-env-config
+    namespace: app-microservices
+    literals:
+      - VIDEOS_HOST=videos-svc
+  - name: view-env-config
+    namespace: app-microservices
+    literals:
+      - VIDEOS_HOST=videos-svc
+      - COMMENTS_HOST=comments-svc
+generatorOptions:
+  disableNameSuffixHash: true
+
+secretGenerator:
+  - name: auth-secrets
+    namespace: app-microservices
+    literals:
+      - REDIS_PASS=PyagSKhw3Pdd9LAr2p9P
+  - name: comments-secrets
+    namespace: app-microservices
+    literals:
+      - REDIS_PASS=NGm85GpwMxAW7Dgd5kup
+  - name: videos-secrets
+    namespace: app-microservices
+    literals:
+      - REDIS_PASS=K53LbReaEPqvB7gHXLkp
+
+images:
+  - name: auth-svc
+    newName: culak/auth-svc
+    newTag: prod-v1.1
+  - name: comments-svc
+    newName: culak/comments-svc
+    newTag: prod-v1.1
+  - name: videos-svc
+    newName: culak/videos-svc
+    newTag: prod-v1.1
+  - name: upload-svc
+    newName: culak/upload-svc
+    newTag: prod-v1.1
+  - name: view-svc
+    newName: culak/view-svc
+    newTag: prod-v1.1
+  - name: auth-db
+    newName: culak/auth-db
+    newTag: prod-v1.1
+  - name: comments-db
+    newName: culak/comments-db
+    newTag: prod-v1.1
+  - name: videos-db
+    newName: culak/videos-db
+    newTag: prod-v1.1
+

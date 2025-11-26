@@ -15,6 +15,13 @@ spec:
       labels:
         app: comments-depl
     spec:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 100Mi
+        limits:
+          cpu: 200m
+          memory: 200Mi
       containers:
         - name: comments-depl
           image: comments-svc

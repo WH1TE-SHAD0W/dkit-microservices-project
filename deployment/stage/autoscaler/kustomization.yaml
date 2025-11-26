@@ -1,0 +1,11 @@
+resources:
+  - hpa-auth.yaml
+  - hpa-comments.yaml
+  - hpa-upload.yaml
+  - hpa-videos.yaml
+  - hpa-view.yaml
+  - vpa-auth-db.yaml
+  - vpa-comments-db.yaml
+  - vpa-videos-db.yaml
+
+namespace: app-microservices
