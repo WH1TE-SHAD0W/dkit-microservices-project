@@ -121,15 +121,16 @@ def upload():
 
 def generate_thumbnail(video_path, thumbnail_path):
     logging.info(f"Generating thumbnail for {video_path}")
-    with VideoFileClip(video_path) as video:
-        try:
-            duration = video.duration
+    try:
+        with VideoFileClip(video_path) as video:
+            duration = video.duration or 1
             random_time = random.uniform(0, duration)
-            logging.info(f"Random time: {random_time}")
+            logging.info(f"Random time for thumbnail: {random_time}")
             video.save_frame(thumbnail_path, t=random_time)
-            logging.info(f"Thumbnail generated")
-        except Exception as e:
-            logging.error(f"Couldnt generate thumbnail: {e}")
+            logging.info(f"Thumbnail generated at {thumbnail_path}")
+    except Exception as e:
+        logging.exception(f"Couldn't generate thumbnail for {video_path} -> {thumbnail_path}: {e}")
+        raise
 
 
 if __name__ == '__main__':
