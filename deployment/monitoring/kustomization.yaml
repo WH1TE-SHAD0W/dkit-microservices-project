@@ -3,6 +3,7 @@ kind: Kustomization
 
 resources:
   - monitoring-namespace.yaml
+  - service-monitor.yaml
 
 helmCharts:
   - name: kube-prometheus-stack
