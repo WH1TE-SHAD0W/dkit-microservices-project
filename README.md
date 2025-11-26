@@ -1,7 +1,7 @@
 
 # sa-microsevices-walktrough
 
-
+locust -f locustfile.py --host http://localhost:8080 --headless -u 10 -r 10 -t 1m
 
 ## Getting started
 
