@@ -1,4 +1,5 @@
 # flask app to display data from media-svc
+from prometheus_flask_exporter import PrometheusMetrics
 import logging
 import os
 import sys
@@ -21,8 +22,15 @@ password = os.getenv('REDIS_PASS', 'PyagSKhw3Pdd9LAr2p9P')
 
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 app.secret_key = uuid4().hex
+metrics = PrometheusMetrics(app)
+metrics.info("app_info", "Application info", version="1.0.0", service="upload-svc")
 
-logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+SERVICE_NAME = "auth-svc"
+logging.basicConfig(
+    stream=sys.stdout,
+    level=logging.INFO,
+    format=f'%(asctime)s - {SERVICE_NAME} - %(levelname)s - %(message)s',
+)
 
 def connect_to_redis():
     while True:

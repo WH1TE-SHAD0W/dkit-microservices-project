@@ -1,4 +1,5 @@
 # flask app for product catalog
+from prometheus_flask_exporter import PrometheusMetrics
 import json
 import logging
 import os
@@ -16,9 +17,15 @@ env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/r
 
 videos_host = os.getenv('VIDEOS_HOST', 'videos')
 comment_host = os.getenv('COMMENTS_HOST', 'comments')
+metrics = PrometheusMetrics(app)
+metrics.info("app_info", "Application info", version="1.0.0", service="upload-svc")
 
-logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format='%(asctime)s - %(levelname)s - %(message)s')
-
+SERVICE_NAME = "auth-svc"
+logging.basicConfig(
+    stream=sys.stdout,
+    level=logging.INFO,
+    format=f'%(asctime)s - {SERVICE_NAME} - %(levelname)s - %(message)s',
+)
 @app.route('/healthz')
 def healthz():
     return "ok"

@@ -4,3 +4,4 @@ requests==2.31.0
 redis==5.0.1
 flask_redis==0.4.0
 gunicorn==21.2.0
+prometheus_flask_exporter==0.23.2

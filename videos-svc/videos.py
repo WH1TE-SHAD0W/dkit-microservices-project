@@ -3,7 +3,7 @@ import logging
 import os
 import sys
 from datetime import time
-
+from prometheus_flask_exporter import PrometheusMetrics
 import redis
 import uuid
 from flask import Flask, request, redirect, url_for, make_response, send_from_directory
@@ -19,8 +19,15 @@ password = os.getenv('REDIS_PASS', 'K53LbReaEPqvB7gHXLkp')
 r = redis.Redis(host=host, port=port, password=password)
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 
-logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format='%(asctime)s - %(levelname)s - %(message)s')
+metrics = PrometheusMetrics(app)
+metrics.info("app_info", "Application info", version="1.0.0", service="upload-svc")
 
+SERVICE_NAME = "videos-svc"
+logging.basicConfig(
+    stream=sys.stdout,
+    level=logging.INFO,
+    format=f'%(asctime)s - {SERVICE_NAME} - %(levelname)s - %(message)s',
+)
 
 def connect_to_redis():
     while True:

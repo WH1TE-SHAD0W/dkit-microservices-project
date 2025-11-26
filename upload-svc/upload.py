@@ -1,4 +1,4 @@
-# flask app for product catalog
+from prometheus_flask_exporter import PrometheusMetrics
 import json
 import logging
 import os
@@ -14,12 +14,20 @@ from jinja2 import Environment, FileSystemLoader
 from moviepy import VideoFileClip
 
 app = Flask(__name__)
+metrics = PrometheusMetrics(app)
+metrics.info("app_info", "Application info", version="1.0.0", service="upload-svc")
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024
 
 videos_host = os.getenv('VIDEOS_HOST', 'videos')
 
-logging.basicConfig(stream=sys.stdout, level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+SERVICE_NAME = "upload-svc"
+
+logging.basicConfig(
+    stream=sys.stdout,
+    level=logging.INFO,
+    format=f'%(asctime)s - {SERVICE_NAME} - %(levelname)s - %(message)s',
+)
 
 
 @app.route('/healthz')

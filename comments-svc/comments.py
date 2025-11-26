@@ -1,3 +1,4 @@
+from prometheus_flask_exporter import PrometheusMetrics
 import logging
 import os
 import sys
@@ -15,8 +16,15 @@ host = os.getenv('REDIS_HOST', 'comments-db')
 port = os.getenv('REDIS_PORT', 6379)
 password = os.getenv('REDIS_PASS', 'NGm85GpwMxAW7Dgd5kup')
 
-logging.basicConfig(stream=sys.stdout, level=logging.DEBUG, format='%(asctime)s - %(levelname)s - %(message)s')
+metrics = PrometheusMetrics(app)
+metrics.info("app_info", "Application info", version="1.0.0", service="upload-svc")
 
+SERVICE_NAME = "comments-svc"
+logging.basicConfig(
+    stream=sys.stdout,
+    level=logging.INFO,
+    format=f'%(asctime)s - {SERVICE_NAME} - %(levelname)s - %(message)s',
+)
 def connect_to_redis():
     while True:
         try:
