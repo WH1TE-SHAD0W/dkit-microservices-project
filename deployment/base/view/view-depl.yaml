@@ -22,6 +22,13 @@ spec:
         limits:
           cpu: 200m
           memory: 200Mi
+      initContainers:
+        - name: init-videos-dir
+          image: busybox:1.28
+          command: [ "sh", "-c", "mkdir -p /root/app/data/videos && chmod 777 /root/app/data/videos" ]
+          volumeMounts:
+            - name: shared-data
+              mountPath: /root/app/data
       containers:
         - name: view-depl
           image: view-svc
@@ -35,6 +42,22 @@ spec:
           volumeMounts:
             - name: shared-data
               mountPath: /root/app/data
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
       volumes:
         - name: shared-data
           persistentVolumeClaim:

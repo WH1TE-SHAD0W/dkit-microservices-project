@@ -25,10 +25,6 @@ def healthz():
 
 @app.route('/ready')
 def ready():
-    if redis is None:
-        logging.error("db not ready, view svc not ready")
-        return "db not ready"
-    redis.ping()
     logging.info("db ready")
     video_dir = f"/root/app/data/videos/"
     if not os.access(video_dir, os.W_OK):

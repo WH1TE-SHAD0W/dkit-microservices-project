@@ -54,19 +54,19 @@ secretGenerator:
 images:
   - name: auth-svc
     newName: culak/auth-svc
-    newTag: prod-v1.1
+    newTag: prod-
   - name: comments-svc
     newName: culak/comments-svc
-    newTag: prod-v1.1
+    newTag: prod-
   - name: videos-svc
     newName: culak/videos-svc
-    newTag: prod-v1.1
+    newTag: prod-
   - name: upload-svc
     newName: culak/upload-svc
-    newTag: prod-v1.1
+    newTag: prod-
   - name: view-svc
     newName: culak/view-svc
-    newTag: prod-v1.1
+    newTag: prod-
   - name: auth-db
     newName: culak/auth-db
     newTag: prod-v1.1
