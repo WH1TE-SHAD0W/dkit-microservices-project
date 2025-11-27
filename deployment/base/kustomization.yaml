@@ -19,12 +19,5 @@ resources:
   - upload/upload-svc.yaml
   - view/view-depl.yaml
   - view/view-svc.yaml
-  - logging/fluent-bit-role-binding.yaml
-  - logging/fluent-bit-role.yaml
-  - logging/fluent-bit-service-account.yaml
-  - logging/fluent-bit-configmap.yaml
-  - logging/fluent-bit-ds.yaml
-  - logging/elastic.yaml
-  - logging/kibana.yaml
 
 namespace: app-microservices

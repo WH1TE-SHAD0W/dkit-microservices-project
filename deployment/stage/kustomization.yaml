@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - ./../base
   - ./../monitoring
+  - ./../logging
   - ingress/app-ingress.yaml
   - autoscaler
   - metrics-server
