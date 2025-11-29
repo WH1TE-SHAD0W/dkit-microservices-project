@@ -2,7 +2,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: app-microservices
-  namespace: monitoring
+  namespace: app-microservices
   labels:
     release: prometheus-stack
 spec:

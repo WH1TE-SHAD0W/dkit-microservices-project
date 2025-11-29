@@ -18,11 +18,10 @@ password = os.getenv('REDIS_PASS', 'K53LbReaEPqvB7gHXLkp')
 
 r = redis.Redis(host=host, port=port, password=password)
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
+SERVICE_NAME = "videos-svc"
 
 metrics = PrometheusMetrics(app)
-metrics.info("app_info", "Application info", version="1.0.0", service="upload-svc")
-
-SERVICE_NAME = "videos-svc"
+metrics.info("app_info", "Application info", version="1.0.0", service=SERVICE_NAME)
 logging.basicConfig(
     stream=sys.stdout,
     level=logging.INFO,

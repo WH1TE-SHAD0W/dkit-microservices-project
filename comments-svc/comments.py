@@ -16,10 +16,9 @@ host = os.getenv('REDIS_HOST', 'comments-db')
 port = os.getenv('REDIS_PORT', 6379)
 password = os.getenv('REDIS_PASS', 'NGm85GpwMxAW7Dgd5kup')
 
-metrics = PrometheusMetrics(app)
-metrics.info("app_info", "Application info", version="1.0.0", service="upload-svc")
-
 SERVICE_NAME = "comments-svc"
+metrics = PrometheusMetrics(app)
+metrics.info("app_info", "Application info", version="1.0.0", service=SERVICE_NAME)
 logging.basicConfig(
     stream=sys.stdout,
     level=logging.INFO,

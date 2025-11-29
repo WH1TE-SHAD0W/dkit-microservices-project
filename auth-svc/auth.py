@@ -19,13 +19,13 @@ redis_client = FlaskRedis(app)
 host = os.getenv('REDIS_HOST', 'users-db')
 port = os.getenv('REDIS_PORT', 6379)
 password = os.getenv('REDIS_PASS', 'PyagSKhw3Pdd9LAr2p9P')
+SERVICE_NAME = "auth-svc"
 
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 app.secret_key = uuid4().hex
 metrics = PrometheusMetrics(app)
-metrics.info("app_info", "Application info", version="1.0.0", service="upload-svc")
+metrics.info("app_info", "Application info", version="1.0.0", service=SERVICE_NAME)
 
-SERVICE_NAME = "auth-svc"
 logging.basicConfig(
     stream=sys.stdout,
     level=logging.INFO,

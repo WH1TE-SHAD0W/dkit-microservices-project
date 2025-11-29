@@ -14,8 +14,6 @@ from jinja2 import Environment, FileSystemLoader
 from moviepy import VideoFileClip
 
 app = Flask(__name__)
-metrics = PrometheusMetrics(app)
-metrics.info("app_info", "Application info", version="1.0.0", service="upload-svc")
 env = Environment(loader = FileSystemLoader(['/root/app/templates', '/root/app/resources'], followlinks=True))
 app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024
 
@@ -23,6 +21,8 @@ videos_host = os.getenv('VIDEOS_HOST', 'videos')
 
 SERVICE_NAME = "upload-svc"
 
+metrics = PrometheusMetrics(app)
+metrics.info("app_info", "Application info", version="1.0.0", service=SERVICE_NAME)
 logging.basicConfig(
     stream=sys.stdout,
     level=logging.INFO,

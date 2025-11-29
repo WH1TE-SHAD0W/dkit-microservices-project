@@ -2,11 +2,14 @@ apiVersion: v1
 kind: Service
 metadata:
   name: view-svc
+  labels:
+      app: view-depl
 spec:
   selector:
     app: view-depl
   ports:
-    - protocol: TCP
+    - name: http
+      protocol: TCP
       port: 5000
       targetPort: 5000
   type: ClusterIP
