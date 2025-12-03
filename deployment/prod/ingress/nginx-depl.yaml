@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: nginx-depl
+  namespace: app-microservices
   labels:
     app: nginx-depl
 spec:

@@ -58,7 +58,7 @@ def healthz():
 @app.route('/ready')
 def ready():
     if redis is None:
-        logging.error("db not ready, view svc not ready")
+        logging.error("db not ready, auth svc not ready")
         return "db not ready"
     redis.ping()
     logging.info("db ready")

@@ -22,13 +22,13 @@ spec:
         limits:
           cpu: 200m
           memory: 200Mi
-      initContainers:
-        - name: init-videos-dir
-          image: busybox:1.28
-          command: [ "sh", "-c", "mkdir -p /root/app/data/videos && chmod 777 /root/app/data/videos" ]
-          volumeMounts:
-            - name: shared-data
-              mountPath: /root/app/data
+#      initContainers:
+#        - name: init-videos-dir
+#          image: busybox:1.28
+#          command: [ "sh", "-c", "mkdir -p /root/app/data/videos && chmod 777 /root/app/data/videos" ]
+#          volumeMounts:
+#            - name: shared-data
+#              mountPath: /root/app/data
       containers:
         - name: view-depl
           image: view-svc

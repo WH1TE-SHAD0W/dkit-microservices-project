@@ -9,11 +9,15 @@ spec:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
   storageClassName: azurefile
-  azureFile:
-    secretName: azure-storage-secret
-    secretNamespace: app-microservices
-    shareName: aksshare
+  csi:
+    driver: file.csi.azure.com
+    volumeHandle: aksshare
     readOnly: false
+    volumeAttributes:
+      shareName: aksshare
+    nodeStageSecretRef:
+      name: azure-storage-secret
+      namespace: app-microservices
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

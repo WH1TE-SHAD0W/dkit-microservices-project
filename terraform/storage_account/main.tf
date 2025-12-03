@@ -26,6 +26,6 @@ resource "azurerm_storage_account" "storage" {
 # Azure File Share
 resource "azurerm_storage_share" "share" {
   name                 = "aksshare"
-  storage_account_id = azurerm_storage_account.storage.id
+  storage_account_name = azurerm_storage_account.storage.name
   quota                = 10
 }

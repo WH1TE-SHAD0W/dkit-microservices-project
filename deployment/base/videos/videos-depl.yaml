@@ -15,13 +15,13 @@ spec:
       labels:
         app: videos-depl
     spec:
-      initContainers:
-        - name: init-videos-dir
-          image: busybox:1.28
-          command: ["sh", "-c", "mkdir -p /root/app/data/videos && chmod 777 /root/app/data/videos"]
-          volumeMounts:
-            - name: shared-data
-              mountPath: /root/app/data
+#      initContainers:
+#        - name: init-videos-dir
+#          image: busybox:1.28
+#          command: ["sh", "-c", "mkdir -p /root/app/data/videos && chmod 777 /root/app/data/videos"]
+#          volumeMounts:
+#            - name: shared-data
+#              mountPath: /root/app/data
       resources:
         requests:
           cpu: 100m

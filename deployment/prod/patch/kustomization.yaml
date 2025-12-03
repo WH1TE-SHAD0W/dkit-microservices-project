@@ -1,0 +1,76 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ./../ingress
+  - data.yaml
+  - ./../../base
+  - ./../autoscaler
+
+namespace: app-microservices
+
+configMapGenerator:
+  - name: auth-env-config
+    literals:
+      - REDIS_HOST=auth-db-svc
+      - REDIS_PORT=6379
+  - name: comments-env-config
+    literals:
+      - REDIS_HOST=comments-db-svc
+      - REDIS_PORT=6379
+  - name: videos-env-config
+    literals:
+      - REDIS_HOST=videos-db-svc
+      - REDIS_PORT=6379
+  - name: upload-env-config
+    literals:
+      - VIDEOS_HOST=videos-svc
+  - name: view-env-config
+    literals:
+      - VIDEOS_HOST=videos-svc
+      - COMMENTS_HOST=comments-svc
+
+secretGenerator:
+  - name: auth-secrets
+    literals:
+      - REDIS_PASS=PyagSKhw3Pdd9LAr2p9P
+  - name: comments-secrets
+    literals:
+      - REDIS_PASS=NGm85GpwMxAW7Dgd5kup
+  - name: videos-secrets
+    literals:
+      - REDIS_PASS=K53LbReaEPqvB7gHXLkp
+  - name: azure-storage-secret
+    literals:
+      - azurestorageaccountname=appstorageaccountmetube
+      # this has to be replaced each time a new storage is created
+      - azurestorageaccountkey=n1gzdEohzvgLhzg6/V07Jw4kKNXeZ1A5+hD2lds873KlsiZwNTMp/khrAq1UMlwxIfOnHjLMmHIH+AStj9qKUg==
+
+images:
+  - name: auth-svc
+    newName: culak/auth-svc
+    newTag: prod-v1.3
+  - name: comments-svc
+    newName: culak/comments-svc
+    newTag: prod-v1.3
+  - name: videos-svc
+    newName: culak/videos-svc
+    newTag: prod-v1.3
+  - name: upload-svc
+    newName: culak/upload-svc
+    newTag: prod-v1.3
+  - name: view-svc
+    newName: culak/view-svc
+    newTag: prod-v1.3
+  - name: auth-db
+    newName: culak/auth-db
+    newTag: prod-v1.3
+  - name: comments-db
+    newName: culak/comments-db
+    newTag: prod-v1.3
+  - name: videos-db
+    newName: culak/videos-db
+    newTag: prod-v1.3
+  - name: gateway-aks
+    newName: nginx
+    newTag: alpine3.18

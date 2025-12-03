@@ -33,3 +33,19 @@ variable "subscription_id" {
   description = "The Azure subscription ID."
   # default     = "00000000-0000-0000-0000-000000000000"
 }
+
+variable "kubeconfig_output_path" {
+  type        = string
+  description = "The file path to output the kubeconfig file."
+  default     = "./kubeconfig"
+}
+
+variable "storage_account_name" {
+  type        = string
+  description = "The storage account name for the cluster."
+}
+
+variable "storage_account_key" {
+  type        = string
+  description = "The storage account key for the cluster."
+}
