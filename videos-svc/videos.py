@@ -2,7 +2,7 @@ import json
 import logging
 import os
 import sys
-from datetime import time
+import time
 from prometheus_flask_exporter import PrometheusMetrics
 import redis
 import uuid
