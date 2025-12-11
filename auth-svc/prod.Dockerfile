@@ -10,17 +10,17 @@ RUN apk add --no-cache \
 # Install dependencies
 COPY ./auth-svc/requirements.txt .
 
-RUN python -m venv /root/app/venv \
- && . /root/app/venv/bin/activate \
+RUN python -m venv /usr/app/venv \
+ && . /usr/app/venv/bin/activate \
  && pip install --upgrade pip \
  && pip install --no-cache-dir -r requirements.txt
 
 # Development stage
 FROM build as dev
-WORKDIR /root/app
-COPY --from=build /root/app/venv ./venv
+WORKDIR /usr/app
+COPY --from=build /usr/app/venv ./venv
 COPY ./auth-svc .
-ENV PATH="/root/app/venv/bin:$PATH"
+ENV PATH="/usr/app/venv/bin:$PATH"
 ENV FLASK_APP=auth.py
 ENV FLASK_ENV=development
 EXPOSE 5000
@@ -31,15 +31,15 @@ FROM python:3.12-alpine as prod
 RUN addgroup -S appuser && \
     adduser -S appuser -G appuser
 
-WORKDIR /root/app
-COPY --from=build /root/app/venv ./venv
+WORKDIR /usr/app
+COPY --from=build /usr/app/venv ./venv
 COPY ./auth-svc .
 COPY ./resources ./resources
 
-RUN chown -R appuser:appuser /root/app
+RUN chown -R appuser:appuser /usr/app
 USER appuser
 
-ENV PATH="/root/app/venv/bin:$PATH"
+ENV PATH="/usr/app/venv/bin:$PATH"
 ENV FLASK_APP=auth.py
 ENV FLASK_ENV=production
 EXPOSE 5000
