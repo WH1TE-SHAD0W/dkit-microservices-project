@@ -26,7 +26,7 @@ data:
 
     [FILTER]
         Name parser
-        Match kube.var.log.containers.{(upload|videos|auth|view|comments)}-depl-*.log        
+        Match_Regex ^kube\.var\.log\.containers\.(upload|videos|auth|view|comments)-depl-.*\.log$
         Key_Name log
         Parser parser
         Reserve_Data On
@@ -41,6 +41,7 @@ data:
         Index fluent-bit
         Suppress_Type_Name On
         Include_Tag_Key On
+        Replace_Dots On
 
   parsers.conf: |-
     [PARSER]

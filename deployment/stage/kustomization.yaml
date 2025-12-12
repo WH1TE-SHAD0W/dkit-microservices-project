@@ -70,11 +70,11 @@ images:
     newTag: prod-
   - name: auth-db
     newName: culak/auth-db
-    newTag: prod-v1.1
+    newTag: prod-v1.3
   - name: comments-db
     newName: culak/comments-db
-    newTag: prod-v1.1
+    newTag: prod-v1.3
   - name: videos-db
     newName: culak/videos-db
-    newTag: prod-v1.1
+    newTag: prod-v1.3
 

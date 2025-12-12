@@ -7,6 +7,12 @@ class UploadUser(HttpUser):
         # Simulate login cookie required by /upload
         self.client.cookies.set("username", "test")
 
+    # method to hit videos endpoint
+    @task(1)
+    def get_videos(self):
+        self.client.get("/videos", name="GET /videos")
+
+
     @task(2)
     def upload_video(self):
         with open("placeholder.mp4", "rb") as f, open("ImageNotFound.png", "rb") as t:
