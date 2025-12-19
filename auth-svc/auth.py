@@ -1,7 +1,7 @@
 import json
-import logging
 
-from flask import request
+from flask import request, make_response, redirect
+
 from resources.MicroService import MicroService
 
 
@@ -17,10 +17,10 @@ class AuthService(MicroService):
 
     def ready(self):
         if self.redis is None:
-            self.logging.error("db not ready, auth svc not ready")
+            self.logger.error("db not ready, auth svc not ready")
             return "db not ready"
         self.redis.ping()
-        self.logging.info("db ready")
+        self.logger.info("db ready")
         return "ok"
 
     def register(self):
@@ -34,7 +34,7 @@ class AuthService(MicroService):
             Response: Redirects to the videos page if registration is successful,
                       otherwise renders the registration page with an error message.
         """
-        self.logging.info("Registering user...")
+        self.logger.info("Registering user...")
         try:
             error_message=None
             if request.method == 'POST':
@@ -43,7 +43,7 @@ class AuthService(MicroService):
                     "password": request.form['Password']
                 }
                 try:
-                    self.logging.info(f"Verifying user username: {user['username']}")
+                    self.logger.info(f"Verifying user username: {user['username']}")
                     verification = self.verify_user_db(user['username'])
                     if verification:
                         error_message = verification
@@ -51,22 +51,22 @@ class AuthService(MicroService):
                         try:
                             self.add_user(user)
                         except RedisError as e:
-                            self.logging.error(f"Error adding user to database {e}")
-                        response = self.make_response(self.redirect('/videos'))
-                        self.logging.info(f"Setting cookie for user {user['username']}")
+                            self.logger.error(f"Error adding user to database {e}")
+                        response = make_response(redirect('/videos'))
+                        self.logger.info(f"Setting cookie for user {user['username']}")
                         response.set_cookie('username', user['username'])
                         return response
                 except RedisError as e:
-                    self.logging.error(f"Error verifying user in database {e}")
+                    self.logger.error(f"Error verifying user in database {e}")
             if self.get_username_cookie() is not None:
-                self.logging.info(f"User {self.get_username_cookie()} registered.")
-                return self.make_response(self.redirect('/videos'))
-            self.logging.info(f"Rendering registration page.")
+                self.logger.info(f"User {self.get_username_cookie()} registered.")
+                return make_response(redirect('/videos'))
+            self.logger.info(f"Rendering registration page.")
             output = self.env.get_template('register.html.j2').render(request=request, error=error_message)
             return output
         except Exception as e:
-            self.logging.error(f"An error occurred during registration: {e}")
-            return self.make_response(self.redirect('/register'))
+            self.logger.error(f"An error occurred during registration: {e}")
+            return make_response(redirect('/register'))
 
 
     def verify_user_db(self, username):
@@ -80,16 +80,16 @@ class AuthService(MicroService):
             str: Error message if the username exists, otherwise False.
         """
         try:
-            self.logging.info(f"Verifying username: {username} from database.")
+            self.logger.info(f"Verifying username: {username} from database.")
             if self.redis.get(username) is not None:
                 error_message = "Username already exists, please try again."
                 return error_message
             return False
         except self.redis.exceptions.ResponseError as e:
-            self.logging.error(e)
+            self.logger.error(e)
             raise RedisError
         except self.redis.exceptions.ConnectionError as e:
-            self.logging.error(e)
+            self.logger.error(e)
             raise RedisError
 
 
@@ -104,14 +104,14 @@ class AuthService(MicroService):
             None
         """
         try:
-            self.logging.info(f"Adding user: {user['username']} to database.")
+            self.logger.info(f"Adding user: {user['username']} to database.")
             user_json = json.dumps(user)
             self.redis.set(user['username'], user_json)
         except self.redis.exceptions.ResponseError as e:
-            self.logging.error(e)
+            self.logger.error(e)
             raise RedisError
         except self.redis.exceptions.ConnectionError as e:
-            self.logging.error(e)
+            self.logger.error(e)
             raise RedisError
 
 
@@ -124,34 +124,34 @@ class AuthService(MicroService):
             Response: Redirects to the videos page if login is successful,
                       otherwise renders the login page with an error message.
         """
-        self.logging.info("Processing login request...")
+        self.logger.info("Processing login request...")
         try:
             error_message = None
             if request.method == 'POST':
                 try:
                     username = self.verify_user()
                     if username:
-                        self.logging.info(f"User {username} logged in successfully")
-                        response = self.make_response(self.redirect('/videos'))
+                        self.logger.info(f"User {username} logged in successfully")
+                        response = make_response(redirect('/videos'))
                         response.set_cookie('username', username)
                         return response
                     else:
                         error_message = "Invalid username or password, please try again."
-                        self.logging.warning("Login attempt failed - invalid credentials")
+                        self.logger.warning("Login attempt failed - invalid credentials")
                 except RedisError as e:
-                    self.logging.error(f"Redis error during login verification: {e}")
+                    self.logger.error(f"Redis error during login verification: {e}")
                     error_message = "An error occurred during login. Please try again."
 
             if self.get_username_cookie() is not None:
-                self.logging.info(f"User {self.get_username_cookie()} already logged in")
-                return self.make_response(self.redirect('/videos'))
+                self.logger.info(f"User {self.get_username_cookie()} already logged in")
+                return make_response(redirect('/videos'))
 
-            self.logging.info("Rendering login page")
+            self.logger.info("Rendering login page")
             output = self.env.get_template('login.html.j2').render(request=request, error=error_message)
             return output
         except Exception as e:
-            self.logging.error(f"An error occurred during login: {e}")
-            return self.make_response(self.redirect('/login'))
+            self.logger.error(f"An error occurred during login: {e}")
+            return make_response(redirect('/login'))
 
 
 
@@ -181,15 +181,15 @@ class AuthService(MicroService):
                 return False
             return credentials_input['username']
         except self.redis.exceptions.ResponseError as e:
-            self.logging.error(e)
+            self.logger.error(e)
             raise RedisError
         except self.redis.exceptions.ConnectionError as e:
-            self.logging.error(e)
+            self.logger.error(e)
             raise RedisError
         except json.decoder.JSONDecodeError as e:
-            self.logging.error(e)
+            self.logger.error(e)
         except Exception as e:
-            self.logging.error(e)
+            self.logger.error(e)
 
 
     @staticmethod
@@ -210,7 +210,7 @@ class AuthService(MicroService):
         Returns:
             Response: Redirects to the videos page.
         """
-        response = self.make_response(self.redirect('/videos'))
+        response = make_response(redirect('/videos'))
         response.delete_cookie('username')
         return response
 
@@ -278,7 +278,7 @@ class AuthService(MicroService):
             Response: Renders the settings page if authorized,
                      otherwise redirects to the user's videos page.
         """
-        self.logging.info(f"Processing settings request for user: {username}")
+        self.logger.info(f"Processing settings request for user: {username}")
         try:
             error_message = None
             success = None
@@ -286,16 +286,16 @@ class AuthService(MicroService):
                 try:
                     if not self.password_confirmed():
                         error_message = "New password and confirmation do not match, please try again."
-                        self.logging.warning(f"Password change failed - confirmation mismatch for user: {username}")
+                        self.logger.warning(f"Password change failed - confirmation mismatch for user: {username}")
                     elif not self.verify_password():
                         error_message = "Incorrect password, please try again."
-                        self.logging.warning(f"Password change failed - incorrect current password for user: {username}")
+                        self.logger.warning(f"Password change failed - incorrect current password for user: {username}")
                     else:
                         self.change_password()
                         success = 'Password changed successfully'
-                        self.logging.info(f"Password successfully changed for user: {username}")
+                        self.logger.info(f"Password successfully changed for user: {username}")
                 except RedisError as e:
-                    self.logging.error(f"Redis error during password change: {e}")
+                    self.logger.error(f"Redis error during password change: {e}")
                     error_message = "An error occurred while changing password. Please try again."
 
             username_cookie = request.cookies.get('username')
@@ -310,16 +310,17 @@ class AuthService(MicroService):
                     )
                     return output
                 except Exception as e:
-                    self.logging.error(f"Error rendering settings page: {e}")
-                    return self.make_response(self.redirect(f'/videos/{username}'))
+                    self.logger.error(f"Error rendering settings page: {e}")
+                    return make_response(redirect(f'/videos/{username}'))
             else:
-                self.logging.warning(f"Unauthorized settings access attempt for user: {username}")
-                return self.make_response(self.redirect(f'/videos/{username}'))
+                self.logger.warning(f"Unauthorized settings access attempt for user: {username}")
+                return make_response(redirect(f'/videos/{username}'))
         except Exception as e:
-            self.logging.error(f"An error occurred in settings: {e}")
-            return self.make_response(self.redirect(f'/videos/{username}'))
+            self.logger.error(f"An error occurred in settings: {e}")
+            return make_response(redirect(f'/videos/{username}'))
 
 class RedisError(Exception):
+    import logging
     logging.error('Redis error occurred')
 
 
