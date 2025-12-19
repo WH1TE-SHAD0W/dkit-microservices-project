@@ -2,7 +2,8 @@ import json
 import logging
 
 from flask import request
-from resources import MicroService
+from resources.MicroService import MicroService
+
 
 class AuthService(MicroService):
     def __init__(self):
@@ -321,6 +322,9 @@ class AuthService(MicroService):
 class RedisError(Exception):
     logging.error('Redis error occurred')
 
+
+service = AuthService()
+app = service.app
+
 if __name__ == '__main__':
-    app = AuthService.app
     app.run(debug=True, host='0.0.0.0', port=5000)
