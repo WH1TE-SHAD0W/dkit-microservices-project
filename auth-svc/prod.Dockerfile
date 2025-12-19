@@ -43,7 +43,7 @@ ENV PATH="/usr/app/venv/bin:$PATH"
 ENV FLASK_APP=auth.py
 ENV FLASK_ENV=production
 EXPOSE 5000
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "auth:app"]
+#CMD ["gunicorn", "--bind", "0.0.0.0:5000", "auth:app"]
 
 # Final stage selection
 FROM ${BUILD_ENV:-prod} AS final
