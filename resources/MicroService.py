@@ -55,11 +55,12 @@ class MicroService:
             self.redis = None
 
         # logging
-        self.logging = (logging.basicConfig(
+        logging.basicConfig(
             stream=sys.stdout,
             level=logging.INFO,
-            format=f'%(asctime)s - {self.SERVICE_NAME} - %(levelname)s - %(message)s',
-        ))
+            format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+        )
+        self.logger = logging.getLogger(self.SERVICE_NAME)
 
         self.app.add_url_rule('/healthz', 'healthz', self.healthz)
 
