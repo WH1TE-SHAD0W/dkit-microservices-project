@@ -36,7 +36,7 @@ class MicroService:
 
         # init flask app
         self.SERVICE_NAME = service_name
-        self.app = Flask(__name__)
+        self.app = Flask(__name__, static_url_path='/root/app/data', static_folder='/root/app/data')
         self.app.secret_key = uuid4().hex
 
         # init prometheus metrics
