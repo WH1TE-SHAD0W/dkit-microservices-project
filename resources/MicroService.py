@@ -82,11 +82,6 @@ class MicroService:
                 continue
 
     def healthz(self):
-        self.app.add_url_rule('/healthz', 'healthz', self.healthz)
-        return "ok"
-
-    def ready(self):
-        self.app.add_url_rule('/ready', 'ready', self.ready)
         return "ok"
 
     def __str__(self):
