@@ -1,6 +1,5 @@
 import json
 import os
-import redis
 import uuid
 from flask import  request, redirect, url_for, make_response
 
@@ -68,7 +67,7 @@ class VideosService(MicroService):
 
 
     def ready(self):
-        if redis is None:
+        if self.redis is None:
             self.logger.error("db not ready, videos svc not ready")
             return "db not ready"
         self.logger.info("db ready, videos svc ready")
@@ -76,7 +75,7 @@ class VideosService(MicroService):
         if not os.access(video_dir, os.W_OK):
             self.logger.error(f"Directory not writable: {video_dir}")
             return "Storage directory not accessible", 500
-        redis.ping()
+        self.redis.ping()
         return "ok"
 
     def show_videos(self, media=None):
