@@ -14,17 +14,17 @@ configMapGenerator:
   - name: auth-env-config
     namespace: app-microservices
     literals:
-      - REDIS_HOST=auth-db-svc
+      - REDIS_HOST=redis-auth.app-microservices.svc.cluster.local
       - REDIS_PORT=6379
   - name: comments-env-config
     namespace: app-microservices
     literals:
-      - REDIS_HOST=comments-db-svc
+      - REDIS_HOST=redis-comments
       - REDIS_PORT=6379
   - name: videos-env-config
     namespace: app-microservices
     literals:
-      - REDIS_HOST=videos-db-svc
+      - REDIS_HOST=redis-videos
       - REDIS_PORT=6379
   - name: upload-env-config
     namespace: app-microservices
@@ -69,12 +69,4 @@ images:
     newName: culak/view-svc
     newTag: prod-
   - name: auth-db
-    newName: culak/auth-db
-    newTag: prod-v1.3
-  - name: comments-db
-    newName: culak/comments-db
-    newTag: prod-v1.3
-  - name: videos-db
-    newName: culak/videos-db
-    newTag: prod-v1.3
 

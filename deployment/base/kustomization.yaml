@@ -3,21 +3,75 @@ kind: Kustomization
 
 resources:
   - app-namespace.yaml
-  - auth/auth-db-ss.yaml
-  - auth/auth-db-svc.yaml
+#  - auth/auth-db-ss.yaml
+#  - auth/auth-db-svc.yaml
   - auth/auth-depl.yaml
   - auth/auth-svc.yaml
-  - comments/comments-db-ss.yaml
-  - comments/comments-db-svc.yaml
+#  - comments/comments-db-ss.yaml
+#  - comments/comments-db-svc.yaml
   - comments/comments-depl.yaml
   - comments/comments-svc.yaml
-  - videos/videos-db-ss.yaml
-  - videos/videos-db-svc.yaml
+#  - videos/videos-db-ss.yaml
+#  - videos/videos-db-svc.yaml
   - videos/videos-depl.yaml
   - videos/videos-svc.yaml
   - upload/upload-depl.yaml
   - upload/upload-svc.yaml
   - view/view-depl.yaml
   - view/view-svc.yaml
+
+helmCharts:
+  - name: redis
+    releaseName: redis-auth
+    repo: https://charts.bitnami.com/bitnami
+    version: 24.1.0
+    valuesInline:
+      architecture: replication
+      auth:
+        enabled: true
+        existingSecret: "auth-secrets"
+        existingSecretPasswordKey: "REDIS_PASS"
+        sentinel: true
+      replica:
+        replicaCount: 3
+      sentinel:
+        enabled: true
+      master:
+        name: auth-master
+  - name: redis
+    releaseName: redis-videos
+    repo: https://charts.bitnami.com/bitnami
+    version: 24.1.0
+    valuesInline:
+      architecture: replication
+      auth:
+        enabled: true
+        existingSecret: "videos-secrets"
+        existingSecretPasswordKey: "REDIS_PASS"
+        sentinel: true
+      replica:
+        replicaCount: 3
+      sentinel:
+        enabled: true
+      master:
+        name: videos-master
+  - name: redis
+    releaseName: redis-comments
+    repo: https://charts.bitnami.com/bitnami
+    version: 24.1.0
+    valuesInline:
+      architecture: replication
+      auth:
+        enabled: true
+        existingSecret: "comments-secrets"
+        existingSecretPasswordKey: "REDIS_PASS"
+        sentinel: true
+      replica:
+        replicaCount: 3
+      sentinel:
+        enabled: true
+      master:
+        name: comments-master
+
 
 namespace: app-microservices

@@ -2,6 +2,9 @@
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 name: metube
+networking:
+  apiServerAddress: "100.101.197.122"
+  apiServerPort: 9443
 nodes:
 - role: control-plane
   kubeadmConfigPatches:
