@@ -92,7 +92,7 @@ class MicroService:
                 print(user)
                 #User with name: John has email 'john@doe.com'
         """
-        return f"MicroService with name: {self.metrics} has email '{self.name}'"
+        return f"MicroService: {self.SERVICE_NAME}"
 
     def __repr__(self):
         """
@@ -103,20 +103,6 @@ class MicroService:
         redis_connector = getattr(self, "redis_connector", None)
         masked = "***" if redis_connector is not None else None
         return f"MicroService['metrics':{metrics!r}, 'name':{name!r}, 'redis_connector':{masked!r}]"
-
-    def __format__(self, format_spec: str):
-        """
-            Returns a string of the MicroService object, based on the format provided.
-
-            Example:
-                print(user.__format__("simple"))
-                #MicroService named: John
-        """
-        match format_spec.lower():
-            case "simple":
-                return f"MicroService named: {self.SERVICE_NAME}"
-            case _:
-                return self.__str__()
 
     def __eq__(self, other):
         """
